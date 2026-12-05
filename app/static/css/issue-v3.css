@@ -8212,3 +8212,89 @@ body.gallery-open { overflow: hidden; }
 .gallery-intro { max-width: 760px; margin: 6px 0 10px; display: grid; gap: 7px; }
 .gallery-intro p { margin: 0; font-family: var(--body); font-size: .8rem; line-height: 1.55; color: var(--muted); }
 .gallery-intro p[lang="ar"] { font-family: var(--ar-ui); font-size: .86rem; line-height: 1.7; }
+
+/* Compact "Today" live wire: three headlines, no image cards. */
+.tk.is-compact {
+    margin: 4px 0 10px;
+    border-radius: 10px;
+    box-shadow: none;
+}
+.tk.is-compact .tk-label { padding: 0 12px; gap: 7px; }
+.tk.is-compact .tk-label b { font-size: .62rem; }
+.tk.is-compact .tk-pause { width: 22px; height: 22px; }
+.tk.is-compact .tk-pause svg { width: 10px; height: 10px; }
+.tk.is-compact .tk-track { padding: 0; }
+.tk.is-compact .tk-track li { margin-inline-end: 0; }
+.tk.is-compact .tk-card {
+    width: 290px;
+    height: 48px;
+    gap: 0;
+    padding: 0 14px;
+    border: 0;
+    border-inline-start: 1px solid var(--rule);
+    border-radius: 0;
+    background: transparent;
+}
+.tk.is-compact .tk-card:hover,
+.tk.is-compact .tk-card:focus-visible { border-color: var(--rule); transform: none; }
+.tk.is-compact .tk-img,
+.tk.is-compact .tk-logo { display: none; }
+.tk.is-compact .tk-copy { gap: 0; }
+.tk.is-compact .tk-src { font-size: .5rem; letter-spacing: .06em; }
+.tk.is-compact .tk-title {
+    -webkit-line-clamp: 1;
+    font-family: var(--sans);
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+[dir="rtl"] .tk.is-compact .tk-title { font-family: var(--ar-ui); font-size: .8rem; }
+@media (max-width: 640px) {
+    .tk.is-compact .tk-card { width: 245px; height: 46px; padding: 0 12px; }
+}
+
+/* Slim empty state when no occasion is currently approved. */
+.events-gap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 18px 0 28px;
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    border-inline-start: 3px solid var(--brand);
+    border-radius: 0 7px 7px 0;
+    background: var(--surface);
+}
+.events-gap > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.events-gap-mark { color: var(--brand); font-size: 1.1rem; flex: none; }
+.events-gap b { display: block; font-family: var(--body); font-size: .78rem; }
+.events-gap span:not(.events-gap-mark) { display: block; margin-top: 2px; font-size: .68rem; line-height: 1.45; color: var(--muted); }
+.events-gap > a { flex: none; font-size: .64rem; font-weight: 700; color: var(--brand); white-space: nowrap; }
+@media (max-width: 640px) {
+    .events-gap { align-items: flex-start; flex-direction: column; gap: 8px; }
+}
+
+/* Inline newsletter invitation after the cover story. */
+.inline-brief-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 0 clamp(14px, 3vw, 24px);
+    padding: 11px 14px;
+    border: 1px solid var(--rule);
+    border-inline-start: 3px solid var(--brand);
+    border-radius: 0 7px 7px 0;
+    background: var(--surface);
+}
+.inline-brief-cta .eyebrow { display: block; margin-bottom: 2px; font-size: .53rem; }
+.inline-brief-cta b { font-family: var(--body); font-size: .78rem; font-weight: 600; line-height: 1.4; }
+.inline-brief-cta > a { flex: none; font-size: .65rem; font-weight: 800; color: var(--brand); white-space: nowrap; }
+@media (max-width: 640px) {
+    .inline-brief-cta { align-items: flex-start; flex-direction: column; gap: 6px; }
+}
+
+@media (max-width: 760px) {
+    .topbar .brand-name { display: block; font-size: .9rem; white-space: nowrap; }
+}

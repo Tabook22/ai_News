@@ -30,17 +30,22 @@
         </div>
     </section>
     {% else %}
-    <div class="events-empty">
-        <span class="events-empty-mark" aria-hidden="true">✦</span>
-        <h2>{{ 'لا توجد مناسبة معتمدة حاليًا.' if is_ar else 'No approved occasion right now.' }}</h2>
-        <p>{{ 'يعتمد المحرر كل مناسبة قبل ظهورها. عد قريبًا.' if is_ar else 'Every occasion is approved by the editor before it appears. Check back soon.' }}</p>
+    <div class="events-gap">
+        <div>
+            <span class="events-gap-mark" aria-hidden="true">✦</span>
+            <div>
+                <b>{{ 'لا توجد مناسبة معتمدة حاليًا.' if is_ar else 'No occasion is scheduled right now.' }}</b>
+                <span>{{ 'سيعرض هنا الحدث القادم بعد اعتماده. أرشيف اللحظات السابقة متاح أدناه.' if is_ar else 'The next approved moment will appear here. The archive is below.' }}</span>
+            </div>
+        </div>
+        <a href="{{ url_for('student_board') }}">{{ 'اقترح مناسبة' if is_ar else 'Suggest an occasion' }} <span aria-hidden="true">→</span></a>
     </div>
     {% endif %}
 
     {% if past %}
     <section class="events-past" aria-labelledby="events-past-title">
         <header class="events-section-head">
-            <span class="section-num">02</span>
+            <span class="section-num">{{ '01' if not active else '02' }}</span>
             <h2 id="events-past-title">{{ 'لحظات سابقة' if is_ar else 'Past moments' }}</h2>
             <span>{{ past|length }} {{ 'مناسبة' if is_ar else 'moments' }}</span>
         </header>

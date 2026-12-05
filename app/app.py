@@ -5568,7 +5568,7 @@ def _render_v3_issue():
         now=now,
         day_story=day_story,
         day_video=day_video,
-        daily_question=_question_for(),
+        daily_question=_today_question(),
         national_events=_public_events(limit=3)[0],
         top_models=refresh_top_models(limit=10),
         model_rank_links=MODEL_RANK_LINKS,
@@ -7553,13 +7553,21 @@ def public_url(url):
     return raw
 
 
-def _question_for(day=None):
-    """The published question for a date, or the latest past question."""
-    today = day or _gulf_today()
+def _today_question():
+    """Only the question explicitly scheduled for today."""
     return (DailyQuestion.query
-            .filter(DailyQuestion.is_published.isnot(False))
-            .filter(DailyQuestion.question_date <= today)
-            .order_by(DailyQuestion.question_date.desc(), DailyQuestion.id.desc())
+            .filter(DailyQuestion.is_published.isnot(False),
+                    DailyQuestion.question_date == _gulf_today())
+            .order_by(DailyQuestion.id.desc())
+            .first())
+
+
+def _question_for_date(day):
+    """An exact archived question, never a nearby date."""
+    return (DailyQuestion.query
+            .filter(DailyQuestion.is_published.isnot(False),
+                    DailyQuestion.question_date == day)
+            .order_by(DailyQuestion.id.desc())
             .first())
 
 
@@ -7574,7 +7582,7 @@ def question_of_day():
         except ValueError:
             requested = None
 
-    question = _question_for(requested) if requested else _question_for()
+    question = _question_for_date(requested) if requested else _today_question()
     if question is None:
         return render_template('question_v3.html', question=None, answered=False,
                                answer_count=0, approved_answers=[], ar=ar,
@@ -8432,7 +8440,7 @@ def glossary_page():
 def learn_page():
     terms = published_glossary()
     return render_template('learn.html', terms=terms, categories=glossary_categories(),
-                           today_term=term_of_the_day(terms), daily_question=_question_for())
+                           today_term=term_of_the_day(terms), daily_question=_today_question())
 
 
 # ---------- student board ----------

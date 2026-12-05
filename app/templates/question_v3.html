@@ -124,8 +124,8 @@
     {% else %}
     <div class="qotd-empty">
         <span class="qotd-mark" aria-hidden="true">?</span>
-        <h1>{{ 'لا يوجد سؤال اليوم بعد.' if is_ar else 'The question of the day is being prepared.' }}</h1>
-        <p>{{ 'عد قريبًا، أو اقرأ أسئلة الأيام السابقة.' if is_ar else 'Come back soon, or read the previous questions.' }}</p>
+        <h1>{{ 'لا يوجد سؤال مجدول لهذا اليوم.' if is_ar else 'No question is scheduled for today.' }}</h1>
+        <p>{{ 'يظهر السؤال الجديد عند الساعة 01:00. يمكنك قراءة أسئلة الأيام السابقة الآن.' if is_ar else 'The next question appears at 01:00. You can read the previous questions now.' }}</p>
         <a class="btn btn-primary" href="{{ archive_url }}">{{ 'أسئلة سابقة' if is_ar else 'Past questions' }}</a>
     </div>
     {% endif %}

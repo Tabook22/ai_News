@@ -93,7 +93,7 @@
 
 {# ---------- 0. Moving bar: the newest news from the big AI companies ---------- #}
 {% if ticker %}
-<section class="tk" data-ticker aria-label="{{ 'أبرز أخبار شركات الذكاء الاصطناعي' if ar else 'Top AI company news' }}">
+<section class="tk is-compact" data-ticker aria-label="{{ 'أبرز أخبار شركات الذكاء الاصطناعي' if ar else 'Top AI company news' }}">
     <div class="tk-label">
         <span class="st-live" aria-hidden="true"></span>
         <b>{{ 'أبرز الأخبار' if ar else 'Top AI news' }}</b>
@@ -108,7 +108,7 @@
     <div class="tk-view">
         <ul class="tk-track" style="--tk-dur: {{ ticker|length * 7 }}s;">
             {% for copy in (0, 1) %}
-            {% for it in ticker %}
+            {% for it in ticker[:3] %}
             <li{% if copy %} aria-hidden="true"{% endif %}>
                 <a class="tk-card" href="{{ url_for('magazine_detail', item_id=it.id) }}"{% if copy %} tabindex="-1"{% endif %}>
                     <span class="tk-img">
@@ -288,6 +288,16 @@
         </button>
     </aside>
 </div>
+{% endif %}
+
+{% if lead %}
+<section class="inline-brief-cta" aria-label="{{ 'النشرة الأسبوعية' if ar else 'Weekly newsletter' }}">
+    <div>
+        <span class="eyebrow">{{ 'نشرة الأحد' if ar else 'The Sunday brief' }}</span>
+        <b>{{ 'فكرة واحدة، وسؤال واحد، وثلاثة روابط كل أسبوع.' if ar else 'One idea, one question and three links, every Sunday.' }}</b>
+    </div>
+    <a href="{{ url_for('subscribe') }}">{{ 'اشترك مجانًا' if ar else 'Get it free' }} <span aria-hidden="true">→</span></a>
+</section>
 {% endif %}
 
 {# ---------- 3. Today: one story and one video, kept slim ---------- #}
