@@ -36,6 +36,27 @@ PILOT = [
         "summary_ar": "يقيّد يوتيوب تحقيق الدخل من الموسيقى المولّدة بالذكاء الاصطناعي عبر منصاته. ويأتي القرار وسط مطالبات الفنانين وأصحاب الحقوق بقواعد أوضح للصوت الاصطناعي.",
     },
     {
+        "match": "U.S.-China A.I. Race",
+        "title": "The AI race is splitting the world into rival camps",
+        "title_ar": "سباق الذكاء الاصطناعي يقسم العالم إلى معسكرين",
+        "summary": "The US and China are reshaping the global economic order around AI, leaving many other countries on the sidelines. The divide is pushing governments to choose sides.",
+        "summary_ar": "تعيد الولايات المتحدة والصين تشكيل النظام الاقتصادي العالمي حول الذكاء الاصطناعي، ما يترك دولاً كثيرة على الهامش. ويدفع هذا الانقسام الحكومات إلى اختيار معسكراتها.",
+    },
+    {
+        "match": "Keep AI under human control",
+        "title": "Anthropic investor warns of extinction risk without AI controls",
+        "title_ar": "مستثمر في Anthropic يحذر من خطر الانقراض دون ضوابط للذكاء الاصطناعي",
+        "summary": "Billionaire Jaan Tallinn says governments must act on artificial intelligence or face catastrophic consequences. He told the BBC that human extinction is a near-term risk without stronger oversight.",
+        "summary_ar": "يقول الملياردير يان تالين إن على الحكومات التحرك بشأن الذكاء الاصطناعي وإلا واجهت عواقب كارثية. وأبلغ BBC أن خطر انقراض البشر قريب دون رقابة أقوى.",
+    },
+    {
+        "match": "Joint statement from OpenAI and Anthropic",
+        "title": "OpenAI and Anthropic back faster move to quantum-safe encryption",
+        "title_ar": "OpenAI وAnthropic تدعمان الانتقال الأسرع إلى تشفير مقاوم للحوسبة الكمومية",
+        "summary": "OpenAI and Anthropic say some widely used cryptography has weaknesses and are urging faster adoption of NIST post-quantum standards. Those standards are not affected by the flaws they describe.",
+        "summary_ar": "تقول OpenAI وAnthropic إن بعض أساليب التشفير الشائعة تنطوي على نقاط ضعف، وتدعوان إلى تبني أسرع لمعايير NIST المقاومة للحوسبة الكمومية. وتؤكد الشركتان أن تلك المعايير غير متأثرة بالثغرات.",
+    },
+    {
         "match": "Unified across the political spectrum",
         "title": "AI regulation takes to the streets of London",
         "title_ar": "تنظيم الذكاء الاصطناعي يخرج إلى شوارع لندن",
