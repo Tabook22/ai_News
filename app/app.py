@@ -266,6 +266,13 @@ class NewsItem(db.Model):
     source = db.Column(db.String(200))
     url = db.Column(db.Text)
     image = db.Column(db.String(500))
+    # Editorial originality and attribution. The original title/image stay on
+    # record even when the magazine displays its own headline and artwork.
+    source_title = db.Column(db.String(500), default='')
+    source_image = db.Column(db.String(500), default='')
+    image_credit = db.Column(db.String(300), default='')
+    image_license = db.Column(db.String(40), default='')
+    image_is_original = db.Column(db.Boolean, default=False)
     attachment = db.Column(db.String(500))
     category = db.Column(db.String(50), default='sidebar')
     is_published = db.Column(db.Boolean, default=True) # New visibility toggle
@@ -327,6 +334,11 @@ class NewsItem(db.Model):
             "source": self.source,
             "url": self.url,
             "image": self.image,
+            "source_title": self.source_title or "",
+            "source_image": self.source_image or "",
+            "image_credit": self.image_credit or "",
+            "image_license": self.image_license or "",
+            "image_is_original": bool(self.image_is_original),
             "attachment": self.attachment,
             "category": self.category,
             "is_published": self.is_published if self.is_published is not None else True,
@@ -4432,6 +4444,40 @@ def ensure_bilingual_content(title_en, summary_en, full_content_html,
         summary_ar = "لا يوجد ملخص."
     return title_en, title_ar, summary_en, summary_ar, full_en, full_ar
 
+
+
+def _draft_editorial_copy(title, summary, source):
+    """Draft original headline/summary; preserve the source when AI is off."""
+    result = {}
+    if content_processor and hasattr(content_processor, "process_news_item"):
+        try:
+            result = content_processor.process_news_item(
+                title, summary or "", source or ""
+            ) or {}
+        except Exception as exc:
+            print(f"Editorial copy skipped: {exc}")
+    new_title = (result.get("title_en") or "").strip()
+    new_summary = (result.get("summary_en") or "").strip()
+    return {
+        "title": (new_title or title or "")[:490],
+        "summary": new_summary or summary or "",
+        "title_ar": (result.get("title_ar") or "").strip(),
+        "summary_ar": (result.get("summary_ar") or "").strip(),
+    }
+
+
+def _house_cover(title, topic, source):
+    """Create an original 1200x675 illustration and return its public URL."""
+    try:
+        from editorial_art import generate_editorial_cover
+        folder = os.path.join(app.config['UPLOAD_FOLDER'], 'images', 'generated')
+        filename = generate_editorial_cover(folder, title or "The brief", topic or "", source or "")
+        return f"/static/uploads/images/generated/{filename}"
+    except Exception as exc:
+        print(f"House cover skipped: {exc}")
+        return ""
+
+
 def import_daily_top_stories(limit=5, force=False):
     """
     Pull the day's most important global AI stories and file the new ones
@@ -4472,18 +4518,26 @@ def import_daily_top_stories(limit=5, force=False):
         if story["url_key"] in existing or (title_key and title_key in known_titles):
             continue
 
-        image = (story.get("image") or "")[:500]
-        if not image and media_handler:
+        source_title = story["title"]
+        source_image = (story.get("image") or "")[:500]
+        if not source_image and media_handler:
             try:
-                image = (media_handler.get_image(story["url"]) or "")[:500]
+                source_image = (media_handler.get_image(story["url"]) or "")[:500]
             except Exception as exc:
                 print(f"Daily brief image skipped: {exc}")
-                image = ""
+                source_image = ""
 
+        editorial = _draft_editorial_copy(
+            source_title, story.get("summary") or "", story.get("source") or ""
+        )
+        topic = infer_topic(editorial["title"], editorial["summary"], story.get("source") or "")
+        image = _house_cover(editorial["title"], topic, story.get("source") or "")
         _title, title_ar, summary_en, summary_ar, _body, _body_ar = ensure_bilingual_content(
-            title_en=story["title"],
-            summary_en=story["summary"],
+            title_en=editorial["title"],
+            summary_en=editorial["summary"],
             full_content_html=None,
+            title_ar=editorial["title_ar"] or None,
+            summary_ar=editorial["summary_ar"] or None,
         )
         published_at = story.get("published_at")
         if published_at is None:
@@ -4492,20 +4546,25 @@ def import_daily_top_stories(limit=5, force=False):
         if isinstance(published_at, datetime.datetime) and published_at.tzinfo is not None:
             published_at = published_at.astimezone(datetime.timezone.utc).replace(tzinfo=None)
         item = NewsItem(
-            title=story["title"][:490],
+            title=editorial["title"][:490],
             title_ar=(title_ar or "")[:490],
             summary=summary_en,
             summary_ar=summary_ar,
             source=(story.get("source") or "World press")[:190],
             url=story["url"],
             image=image or "",
+            source_title=source_title[:490],
+            source_image=source_image,
+            image_credit="Nasser AI News editorial illustration" if image else "",
+            image_license="generated" if image else "source",
+            image_is_original=bool(image),
             category="second",
             article_type="external",
             is_published=True,
             on_issue=True,
-            topic="",
+            topic=topic,
             published_at=published_at,
-            wing=classify_wing(story.get("source"), story["title"], summary_en),
+            wing=classify_wing(story.get("source"), editorial["title"], summary_en),
         )
         if not added:
             write_classroom_note(item)
@@ -4546,17 +4605,25 @@ def _store_brief_story(story):
     existing = _find_story_by_url(story["url"]) or _find_story_by_title(story["title"])
     if existing:
         return existing
-    image = (story.get("image") or "")[:500]
-    if not image and media_handler:
+    source_title = story["title"]
+    source_image = (story.get("image") or "")[:500]
+    if not source_image and media_handler:
         try:
-            image = (media_handler.get_image(story["url"]) or "")[:500]
+            source_image = (media_handler.get_image(story["url"]) or "")[:500]
         except Exception as exc:
             print(f"Daily brief image skipped: {exc}")
-            image = ""
+            source_image = ""
+    editorial = _draft_editorial_copy(
+        source_title, story.get("summary") or "", story.get("source") or ""
+    )
+    topic = infer_topic(editorial["title"], editorial["summary"], story.get("source") or "")
+    image = _house_cover(editorial["title"], topic, story.get("source") or "")
     _title, title_ar, summary_en, summary_ar, _body, _body_ar = ensure_bilingual_content(
-        title_en=story["title"],
-        summary_en=story["summary"],
+        title_en=editorial["title"],
+        summary_en=editorial["summary"],
         full_content_html=None,
+        title_ar=editorial["title_ar"] or None,
+        summary_ar=editorial["summary_ar"] or None,
     )
     published_at = story.get("published_at")
     if published_at is None:
@@ -4565,19 +4632,24 @@ def _store_brief_story(story):
     if isinstance(published_at, datetime.datetime) and published_at.tzinfo is not None:
         published_at = published_at.astimezone(datetime.timezone.utc).replace(tzinfo=None)
     item = NewsItem(
-        title=story["title"][:490],
+        title=editorial["title"][:490],
         title_ar=(title_ar or "")[:490],
         summary=summary_en,
         summary_ar=summary_ar,
         source=(story.get("source") or "World press")[:190],
         url=story["url"],
         image=image or "",
+        source_title=source_title[:490],
+        source_image=source_image,
+        image_credit="Nasser AI News editorial illustration" if image else "",
+        image_license="generated" if image else "source",
+        image_is_original=bool(image),
         category="second",
         article_type="external",
         is_published=True,
-        topic="",
+        topic=topic,
         published_at=published_at,
-        wing=classify_wing(story.get("source"), story["title"], summary_en),
+        wing=classify_wing(story.get("source"), editorial["title"], summary_en),
     )
     write_classroom_note(item)
     db.session.add(item)
@@ -8703,6 +8775,49 @@ def _ensure_event_galleries():
         print(f"⚠️ Event gallery migration warning: {exc}")
 
 
+
+
+def _ensure_editorial_fields():
+    """Add originality/attribution columns and preserve existing source data."""
+    try:
+        inspector = db.inspect(db.engine)
+        if 'news_items' not in inspector.get_table_names():
+            return
+        columns = [c['name'] for c in inspector.get_columns('news_items')]
+        additions = {
+            'source_title': "VARCHAR(500) DEFAULT ''",
+            'source_image': "VARCHAR(500) DEFAULT ''",
+            'image_credit': "VARCHAR(300) DEFAULT ''",
+            'image_license': "VARCHAR(40) DEFAULT ''",
+            'image_is_original': "BOOLEAN DEFAULT 0",
+        }
+        with db.engine.connect() as conn:
+            for name, definition in additions.items():
+                if name not in columns:
+                    print(f"⚠️  news_items.{name} missing. Adding...")
+                    conn.execute(db.text(f"ALTER TABLE news_items ADD COLUMN {name} {definition}"))
+            conn.commit()
+        # Existing stories keep their source title/image in the record. They are
+        # not rewritten automatically; only new imports get editorial artwork.
+        with db.engine.connect() as conn:
+            conn.execute(db.text(
+                "UPDATE news_items SET source_title = title "
+                "WHERE (source_title IS NULL OR source_title = '') AND title IS NOT NULL"
+            ))
+            conn.execute(db.text(
+                "UPDATE news_items SET source_image = image "
+                "WHERE (source_image IS NULL OR source_image = '') AND image IS NOT NULL AND image != ''"
+            ))
+            conn.execute(db.text(
+                "UPDATE news_items SET image_license = 'source' "
+                "WHERE image_license IS NULL OR image_license = ''"
+            ))
+            conn.commit()
+        print("✅ Editorial originality fields checked/completed.")
+    except Exception as exc:
+        print(f"⚠️ Editorial fields migration warning: {exc}")
+
+
 # Initialize DB (Safe)
 with app.app_context():
     try:
@@ -8905,6 +9020,7 @@ with app.app_context():
 
         print("✅ Database tables created/verified.")
         _ensure_event_galleries()
+        _ensure_editorial_fields()
         seed_reference_library()
         seed_glossary()
     except Exception as e:

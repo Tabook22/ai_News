@@ -111,8 +111,13 @@
                 onerror="this.closest('figure').style.display='none'">
             {% if item.source %}
             <figcaption>
+                {% if item.image_is_original %}
+                <span>{{ 'رسم تحريري أصلي' if ar else 'Original editorial illustration' }}</span>
+                <span>{{ item.image_credit or ('Nasser AI News' if not ar else 'ناصر أخبار الذكاء الاصطناعي') }}</span>
+                {% else %}
                 <span>{{ 'صورة من القصة الأصلية' if ar else 'Image from the original story' }}</span>
                 <span>{{ item.source }}</span>
+                {% endif %}
             </figcaption>
             {% endif %}
         </figure>
