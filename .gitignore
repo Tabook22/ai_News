@@ -46,3 +46,6 @@ Thumbs.db
 
 # uploaded department resources (notes, policies, forms)
 app/static/uploads/resources/
+
+# runtime-generated editorial covers (recreated on deploy)
+app/static/uploads/images/generated/

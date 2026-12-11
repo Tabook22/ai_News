@@ -4471,7 +4471,10 @@ def _house_cover(title, topic, source):
     try:
         from editorial_art import generate_editorial_cover
         folder = os.path.join(app.config['UPLOAD_FOLDER'], 'images', 'generated')
-        filename = generate_editorial_cover(folder, title or "The brief", topic or "", source or "")
+        filename = generate_editorial_cover(
+            folder, title or "The brief", topic or "", source or "",
+            seed=(title or "The brief") + "|semantic-v2",
+        )
         return f"/static/uploads/images/generated/{filename}"
     except Exception as exc:
         print(f"House cover skipped: {exc}")
