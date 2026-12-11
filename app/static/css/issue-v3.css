@@ -8320,8 +8320,8 @@ body.gallery-open { overflow: hidden; }
     max-width: 780px;
     margin: 0 0 10px;
     font-family: var(--serif);
-    font-size: clamp(2rem, 4.2vw, 3.3rem);
-    line-height: 1.02;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.03;
     letter-spacing: -.035em;
 }
 .paper-authors { margin: 0 0 18px; font-size: .78rem; color: var(--muted); }
