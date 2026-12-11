@@ -89,6 +89,9 @@
                     {% if request.endpoint in ['home', 'magazine_view', 'magazine_detail', 'newsroom'] %}aria-current="page"{% endif %}>{{ 'العدد' if lang_pref == 'ar' else 'The Issue' }}</a>
                 <a href="{{ url_for('learn_page') }}"
                     class="{{ 'is-active' if request.endpoint in ['learn_page', 'glossary_page'] else '' }}">{{ 'تعلّم' if lang_pref == 'ar' else 'Learn' }}</a>
+                <a href="{{ url_for('papers_page') }}"
+                    class="{{ 'is-active' if request.endpoint in ['papers_page', 'paper_detail'] else '' }}"
+                    {% if request.endpoint in ['papers_page', 'paper_detail'] %}aria-current="page"{% endif %}>{{ 'أوراق' if lang_pref == 'ar' else 'Papers' }}</a>
                 <a href="{{ url_for('campus_weekly') }}"
                     class="{{ 'is-active' if request.endpoint == 'campus_weekly' else '' }}">{{ 'القسم' if lang_pref == 'ar' else 'Department' }}</a>
                 <a href="{{ url_for('student_board') }}"
@@ -168,7 +171,7 @@
             </svg>
             <span>{{ 'بحث' if lang_pref == 'ar' else 'Search' }}</span>
         </a>
-        {% set more_active = request.endpoint in ['watch_page', 'tools_directory', 'reference_library', 'ai_atlas', 'student_board', 'author_info', 'question_of_day', 'events_page'] %}
+        {% set more_active = request.endpoint in ['watch_page', 'tools_directory', 'reference_library', 'ai_atlas', 'student_board', 'author_info', 'question_of_day', 'events_page', 'papers_page', 'paper_detail'] %}
         <button type="button" class="tab-more {{ 'active' if more_active else '' }}"
             data-mobile-more-open aria-expanded="false" aria-controls="mobile-more-sheet">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -196,6 +199,7 @@
                 <a href="{{ url_for('reference_library') }}"><b>{{ 'المكتبة' if lang_pref == 'ar' else 'Library' }}</b><span>{{ 'كتب وأبحاث ومقررات' if lang_pref == 'ar' else 'Books, papers, courses' }}</span></a>
                 <a href="{{ url_for('ai_atlas') }}"><b>{{ 'أطلس الذكاء الاصطناعي' if lang_pref == 'ar' else 'AI Atlas' }}</b><span>{{ 'منشورات ومختبرات ومراكز' if lang_pref == 'ar' else 'Publications, labs and hubs' }}</span></a>
                 <a href="{{ url_for('question_of_day') }}"><b>{{ 'سؤال اليوم' if lang_pref == 'ar' else 'Question of the day' }}</b><span>{{ 'اقرأ، فكّر، وأجب' if lang_pref == 'ar' else 'Read, think, answer' }}</span></a>
+                <a href="{{ url_for('papers_page') }}"><b>{{ 'رحلة مع ورقة علمية' if lang_pref == 'ar' else 'Scientific papers' }}</b><span>{{ 'اشرح ورقة AI بلغة بسيطة' if lang_pref == 'ar' else 'AI papers, explained simply' }}</span></a>
                 <a href="{{ url_for('events_page') }}"><b>{{ 'لحظات وطنية' if lang_pref == 'ar' else 'National moments' }}</b><span>{{ 'مناسبات القسم والوطن' if lang_pref == 'ar' else 'National and campus occasions' }}</span></a>
                 <a href="{{ url_for('student_board') }}"><b>{{ 'لوحة الطلبة' if lang_pref == 'ar' else 'Student board' }}</b><span>{{ 'أسئلة وأفكار وروابط' if lang_pref == 'ar' else 'Questions, ideas and links' }}</span></a>
                 <a href="{{ url_for('author_info') }}"><b>{{ 'المؤلف' if lang_pref == 'ar' else 'Author' }}</b><span>{{ 'عن محرر المجلة' if lang_pref == 'ar' else 'About the editor' }}</span></a>
@@ -252,6 +256,7 @@
                     <h3>{{ 'تعلّم وشارك' if lang_pref == 'ar' else 'Learn & share' }}</h3>
                     <ul>
                         <li><a href="{{ url_for('learn_page') }}">{{ 'تعلّم' if lang_pref == 'ar' else 'Learn' }}</a></li>
+                        <li><a href="{{ url_for('papers_page') }}">{{ 'رحلة مع ورقة علمية' if lang_pref == 'ar' else 'Scientific papers' }}</a></li>
                         <li><a href="{{ url_for('question_of_day') }}">{{ 'سؤال اليوم' if lang_pref == 'ar' else 'Question of the day' }}</a></li>
                         <li><a href="{{ url_for('glossary_page') }}">{{ 'المسرد' if lang_pref == 'ar' else 'Glossary' }}</a></li>
                         <li><a href="{{ url_for('reference_library') }}">{{ 'مكتبة المراجع' if lang_pref == 'ar' else 'Reference library' }}</a></li>

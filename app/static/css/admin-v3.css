@@ -4524,3 +4524,23 @@ button.lib-icon.is-danger:hover { background: #fef3f2; border-color: #fda29b; co
 .gallery-admin-actions .is-danger { color: #b42318; }
 @media (max-width: 1000px) { .gallery-admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .gallery-admin-grid { grid-template-columns: 1fr; } }
+
+/* Scientific paper admin */
+.paper-admin-list { display: grid; gap: 9px; }
+.paper-admin-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1px solid var(--a-line); border-radius: 8px; background: #fff; }
+.paper-admin-main { min-width: 0; }
+.paper-admin-topic { display: inline-block; margin-bottom: 4px; font-size: .54rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #0f766e; }
+.paper-admin-main h2 { margin: 0 0 3px; font-family: var(--a-sans, sans-serif); font-size: .9rem; line-height: 1.35; }
+.paper-admin-main p { margin: 0; font-size: .67rem; color: var(--a-muted); }
+.paper-admin-badges { display: flex; gap: 5px; margin-top: 6px; }
+.paper-admin-badges .badge { padding: 2px 6px; border-radius: 4px; font-size: .54rem; font-weight: 700; background: #eef4f3; color: #0f766e; }
+.paper-admin-badges .badge.is-featured { background: #fff3d6; color: #9a5b00; }
+.paper-admin-badges .badge.is-draft { background: #f2f4f7; color: #667085; }
+.paper-admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: none; }
+.paper-admin-actions a, .paper-admin-actions button { padding: 5px 8px; border: 1px solid var(--a-line); border-radius: 5px; background: #fff; font-size: .62rem; color: #475467; cursor: pointer; }
+.paper-admin-actions .is-danger { color: #b42318; }
+.paper-admin-actions form { margin: 0; }
+@media (max-width: 700px) {
+    .paper-admin-row { align-items: flex-start; flex-direction: column; }
+    .paper-admin-actions { width: 100%; }
+}

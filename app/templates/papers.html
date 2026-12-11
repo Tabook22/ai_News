@@ -1,0 +1,164 @@
+{% extends "public_v3.html" %}
+{% set is_ar = ar %}
+{% set page_paper_title = ((paper.title_ar or paper.title_en) if is_ar else paper.title_en) if paper else ('رحلة مع ورقة علمية' if is_ar else 'Journey with a scientific paper') %}
+
+{% block page_title %}{{ page_paper_title }} — {{ magazine_name }}{% endblock %}
+{% block page_desc %}{{ 'شرح مبسّط لأهم أوراق الذكاء الاصطناعي، مع المصدر الأصلي.' if is_ar else 'A beginner-friendly guide to important AI papers, with the original source.' }}{% endblock %}
+
+{% block content %}
+<div class="wrap papers-page">
+    <nav class="lib-tabs" aria-label="{{ 'أقسام المجلة' if is_ar else 'Magazine sections' }}">
+        <a href="{{ url_for('magazine_view') }}">{{ 'العدد' if is_ar else 'The issue' }}</a>
+        <a href="{{ url_for('papers_page') }}" class="is-active" aria-current="page">{{ 'رحلة مع ورقة علمية' if is_ar else 'Scientific papers' }}</a>
+    </nav>
+
+    {% if paper %}
+    <header class="paper-hero">
+        <div class="paper-hero-main">
+            <span class="eyebrow">{{ 'رحلة مع ورقة علمية' if is_ar else 'Journey with a scientific paper' }}</span>
+            <div class="paper-kicker">
+                <span>{{ paper.topic or ('بحث' if is_ar else 'Research') }}</span>
+                <span class="paper-dot" aria-hidden="true">·</span>
+                <span>{{ paper.venue }}</span>
+                {% if paper.year %}<span class="paper-dot" aria-hidden="true">·</span><span>{{ paper.year }}</span>{% endif %}
+            </div>
+            <h1>{{ (paper.title_ar or paper.title_en) if is_ar else paper.title_en }}</h1>
+            <p class="paper-authors">{{ paper.authors }}</p>
+            <div class="paper-actions">
+                {% if paper.paper_url %}
+                <a class="btn btn-primary" href="{{ paper.paper_url }}" target="_blank" rel="noopener">{{ 'اقرأ الورقة الأصلية' if is_ar else 'Read the original paper' }} <span aria-hidden="true">↗</span></a>
+                {% endif %}
+                <a class="paper-jump" href="#paper-explainer">{{ 'ابدأ الشرح' if is_ar else 'Start the explainer' }} <span aria-hidden="true">↓</span></a>
+            </div>
+        </div>
+        <aside class="paper-stamp" aria-label="{{ 'بطاقة الورقة' if is_ar else 'Paper card' }}">
+            <span class="paper-stamp-label">{{ 'ورقة اليوم' if is_ar else 'Paper of the moment' }}</span>
+            <strong>{{ '%02d' % paper.id }}</strong>
+            <span>{{ 'نقرأ الورقة حتى نفهم ما بعد العنوان.' if is_ar else 'We read past the abstract.' }}</span>
+        </aside>
+    </header>
+
+    <div class="paper-layout">
+        <article class="paper-main" id="paper-explainer">
+            <section class="paper-opening">
+                <span class="paper-label">{{ 'الملخص السريع' if is_ar else 'The 60-second version' }}</span>
+                <p>{{ (paper.summary_ar or paper.summary_en) if is_ar else paper.summary_en }}</p>
+            </section>
+
+            {% if paper.method_en or paper.method_ar %}
+            <section class="paper-section">
+                <div class="paper-section-num">01</div>
+                <div>
+                    <span class="paper-label">{{ 'ماذا فعل الباحثون؟' if is_ar else 'What the researchers did' }}</span>
+                    <h2>{{ 'كيف حاولوا الإجابة؟' if is_ar else 'How they approached the question' }}</h2>
+                    <p>{{ (paper.method_ar or paper.method_en) if is_ar else paper.method_en }}</p>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if paper.findings_en or paper.findings_ar %}
+            <section class="paper-section">
+                <div class="paper-section-num">02</div>
+                <div>
+                    <span class="paper-label">{{ 'ما الذي وجدوه؟' if is_ar else 'What they found' }}</span>
+                    <h2>{{ 'النتيجة التي تستحق الانتباه' if is_ar else 'The result worth pausing for' }}</h2>
+                    <p>{{ (paper.findings_ar or paper.findings_en) if is_ar else paper.findings_en }}</p>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if paper.beginner_en or paper.beginner_ar %}
+            <section class="paper-beginner">
+                <span class="paper-label">{{ 'للمبتدئين' if is_ar else 'For beginners' }}</span>
+                <h2>{{ 'فكّر فيها كأنها...' if is_ar else 'Think of it like this' }}</h2>
+                <p>{{ (paper.beginner_ar or paper.beginner_en) if is_ar else paper.beginner_en }}</p>
+            </section>
+            {% endif %}
+
+            {% if paper.impact_en or paper.impact_ar %}
+            <section class="paper-section paper-impact">
+                <div class="paper-section-num">03</div>
+                <div>
+                    <span class="paper-label">{{ 'لماذا تهم؟' if is_ar else 'Why it matters' }}</span>
+                    <h2>{{ 'ما الذي تغيّر في عالم الذكاء الاصطناعي؟' if is_ar else 'What changed in the AI world' }}</h2>
+                    <p>{{ (paper.impact_ar or paper.impact_en) if is_ar else paper.impact_en }}</p>
+                </div>
+            </section>
+            {% endif %}
+
+            {% if paper.limits_en or paper.limits_ar %}
+            <section class="paper-limits">
+                <span class="paper-label">{{ 'حدود الورقة' if is_ar else 'Limits and open questions' }}</span>
+                <h2>{{ 'ما لا تقوله الورقة' if is_ar else 'What the paper does not settle' }}</h2>
+                <p>{{ (paper.limits_ar or paper.limits_en) if is_ar else paper.limits_en }}</p>
+            </section>
+            {% endif %}
+
+            <div class="paper-source-box">
+                <p><b>{{ 'المصدر الأصلي:' if is_ar else 'Original source:' }}</b> {{ paper.authors }} · {{ paper.venue }}{% if paper.doi %} · DOI {{ paper.doi }}{% endif %}</p>
+                {% if paper.paper_url %}<a class="btn btn-ghost" href="{{ paper.paper_url }}" target="_blank" rel="noopener">{{ 'افتح الورقة البحثية ↗' if is_ar else 'Open the paper ↗' }}</a>{% endif %}
+            </div>
+        </article>
+
+        <aside class="paper-aside">
+            <section class="paper-aside-card paper-at-a-glance">
+                <span class="eyebrow">{{ 'في بطاقة واحدة' if is_ar else 'At a glance' }}</span>
+                <dl>
+                    <div><dt>{{ 'المؤلفون' if is_ar else 'Authors' }}</dt><dd>{{ paper.authors }}</dd></div>
+                    <div><dt>{{ 'النشر' if is_ar else 'Published' }}</dt><dd>{{ paper.venue }}{% if paper.year %} · {{ paper.year }}{% endif %}</dd></div>
+                    <div><dt>{{ 'المجال' if is_ar else 'Field' }}</dt><dd>{{ paper.topic or ('الذكاء الاصطناعي' if is_ar else 'AI') }}</dd></div>
+                </dl>
+                {% if paper.paper_url %}<a href="{{ paper.paper_url }}" target="_blank" rel="noopener">{{ 'الورقة الأصلية ↗' if is_ar else 'Original paper ↗' }}</a>{% endif %}
+            </section>
+
+            {% if terms %}
+            <section class="paper-aside-card">
+                <span class="eyebrow">{{ 'مصطلحات قبل أن تبدأ' if is_ar else 'Terms before you start' }}</span>
+                <dl class="paper-terms">
+                    {% for term in terms %}
+                    <div><dt>{{ term.term }}</dt><dd>{{ term.definition }}</dd></div>
+                    {% endfor %}
+                </dl>
+            </section>
+            {% endif %}
+
+            <section class="paper-aside-card paper-reading-tip">
+                <span class="eyebrow">{{ 'كيف تقرأ ورقة؟' if is_ar else 'How to read a paper' }}</span>
+                <ol>
+                    <li>{{ 'ابدأ بالملخص، لا بالمعادلات.' if is_ar else 'Start with the abstract, not the equations.' }}</li>
+                    <li>{{ 'اسأل: ما المشكلة؟ وما الدليل؟' if is_ar else 'Ask: what problem, and what evidence?' }}</li>
+                    <li>{{ 'اقرأ القيود قبل النتائج.' if is_ar else 'Read the limitations before the results.' }}</li>
+                </ol>
+            </section>
+        </aside>
+    </div>
+
+    {% if papers %}
+    <section class="paper-archive">
+        <header class="events-section-head">
+            <span class="section-num">02</span>
+            <h2>{{ 'أوراق أخرى' if is_ar else 'More papers' }}</h2>
+            <span>{{ papers|length }} {{ 'ورقة' if is_ar else 'papers' }}</span>
+        </header>
+        <div class="paper-archive-grid">
+            {% for item in papers %}
+            <a class="paper-archive-card" href="{{ url_for('paper_detail', paper_id=item.id) }}">
+                <span class="paper-archive-topic">{{ item.topic or ('بحث' if is_ar else 'Research') }}</span>
+                <h3>{{ (item.title_ar or item.title_en) if is_ar else item.title_en }}</h3>
+                <p>{{ item.authors }}{% if item.year %} · {{ item.year }}{% endif %}</p>
+                <span class="paper-archive-link">{{ 'افتح الشرح' if is_ar else 'Open explainer' }} <span aria-hidden="true">→</span></span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% else %}
+    <div class="events-empty paper-empty">
+        <span class="events-empty-mark" aria-hidden="true">⌁</span>
+        <h2>{{ 'لم نضف ورقة بعد.' if is_ar else 'No paper journey yet.' }}</h2>
+        <p>{{ 'يعمل المحرر على اختيار ورقة جديدة وشرحها.' if is_ar else 'The editor is choosing the next paper to explain.' }}</p>
+        <a class="btn btn-primary" href="{{ url_for('magazine_view') }}">{{ 'العودة إلى العدد' if is_ar else 'Back to the issue' }}</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

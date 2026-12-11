@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% macro t(en, ar) %}{{ ar if admin_ar else en }}{% endmacro %}
+
+{% block page_title %}{{ t('Scientific papers', 'الأوراق العلمية') }}{% endblock %}
+
+{% block content %}
+<div class="res-page">
+    <div class="editor-top">
+        <div>
+            <p class="editor-eyebrow">{{ t('Journey with a scientific paper', 'رحلة مع ورقة علمية') }}</p>
+            <h1>{{ t('Scientific papers', 'الأوراق العلمية') }}</h1>
+            <p class="editor-dek">{{ t('Choose a paper, explain it for beginners, and connect readers to the original source.', 'اختر ورقة، اشرحها للمبتدئين، واربط القراء بالمصدر الأصلي.') }}</p>
+        </div>
+        <div class="editor-top-actions">
+            <a class="btn btn-primary" href="{{ url_for('add_paper') }}">{{ t('Add a paper', 'أضف ورقة') }}</a>
+        </div>
+    </div>
+
+    {% if papers %}
+    <div class="paper-admin-list">
+        {% for paper in papers %}
+        <article class="paper-admin-row">
+            <div class="paper-admin-main">
+                <span class="paper-admin-topic">{{ paper.topic or t('Research', 'بحث') }}</span>
+                <h2>{{ (paper.title_ar or paper.title_en) if admin_ar else paper.title_en }}</h2>
+                <p>{{ paper.authors }}{% if paper.venue %} · {{ paper.venue }}{% endif %}{% if paper.year %} · {{ paper.year }}{% endif %}</p>
+                <div class="paper-admin-badges">
+                    {% if paper.is_featured %}<span class="badge is-featured">{{ t('Featured', 'مميزة') }}</span>{% endif %}
+                    <span class="badge {{ 'is-live' if paper.is_published else 'is-draft' }}">{{ t('Published', 'منشورة') if paper.is_published else t('Draft', 'مسودة') }}</span>
+                </div>
+            </div>
+            <div class="paper-admin-actions">
+                {% if paper.is_published %}<a href="{{ url_for('paper_detail', paper_id=paper.id) }}" target="_blank" rel="noopener">{{ t('Open', 'فتح') }}</a>{% endif %}
+                <a href="{{ url_for('edit_paper', paper_id=paper.id) }}">{{ t('Edit', 'تعديل') }}</a>
+                <form method="POST" action="{{ url_for('delete_paper', paper_id=paper.id) }}" onsubmit="return confirm('{{ t('Delete this paper?', 'حذف هذه الورقة؟') }}');">
+                    <button type="submit" class="is-danger">{{ t('Delete', 'حذف') }}</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="dept-empty-state">
+        <span class="dept-empty-icon">⌁</span>
+        <h3>{{ t('No papers yet', 'لا توجد أوراق بعد') }}</h3>
+        <p>{{ t('Add the first paper journey.', 'أضف أول رحلة مع ورقة.') }}</p>
+        <a class="btn btn-primary" href="{{ url_for('add_paper') }}">{{ t('Add a paper', 'أضف ورقة') }}</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

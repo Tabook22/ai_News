@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+{% macro t(en, ar) %}{{ ar if admin_ar else en }}{% endmacro %}
+{% macro v(name, fallback='') %}{{ form.get(name, fallback) }}{% endmacro %}
+
+{% block page_title %}{{ t('Edit paper', 'تعديل الورقة') if paper else t('Add a paper', 'أضف ورقة') }}{% endblock %}
+
+{% block content %}
+<div class="dept-page" style="max-width:1120px;">
+    <div class="editor-top">
+        <div>
+            <p class="editor-eyebrow">{{ t('Journey with a scientific paper', 'رحلة مع ورقة علمية') }}</p>
+            <h1>{{ t('Edit paper', 'تعديل الورقة') if paper else t('Add a paper', 'أضف ورقة') }}</h1>
+            <p class="editor-dek">{{ t('Keep the original source link. The public page is an explainer, not a reproduction.', 'احتفظ برابط المصدر الأصلي. الصفحة العامة شرح وليست إعادة نشر.') }}</p>
+        </div>
+        <div class="editor-top-actions">
+            <a class="btn btn-secondary" href="{{ url_for('papers_admin') }}">{{ t('Back to papers', 'العودة إلى الأوراق') }}</a>
+        </div>
+    </div>
+
+    <form method="POST">
+        <section class="editor-card">
+            <div class="editor-card-head">
+                <span class="editor-icon is-indigo"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+                <div><h2>{{ t('Paper identity', 'هوية الورقة') }}</h2><p>{{ t('The original title, authors and source are kept visible to readers.', 'يبقى العنوان الأصلي والمؤلفون والمصدر ظاهرين للقراء.') }}</p></div>
+            </div>
+            <div class="editor-field">
+                <label for="title_en">{{ t('Paper title (English)', 'عنوان الورقة (إنجليزي)') }} <span class="req">*</span></label>
+                <input id="title_en" type="text" name="title_en" maxlength="400" value="{{ v('title_en', paper.title_en if paper else '') }}" required>
+            </div>
+            <div class="editor-field">
+                <label for="title_ar">{{ t('Paper title (Arabic)', 'عنوان الورقة (عربي)') }}</label>
+                <input id="title_ar" type="text" name="title_ar" maxlength="400" dir="rtl" class="is-ar" value="{{ v('title_ar', paper.title_ar if paper else '') }}">
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="authors">{{ t('Authors', 'المؤلفون') }}</label><input id="authors" type="text" name="authors" value="{{ v('authors', paper.authors if paper else '') }}" placeholder="DeepSeek-AI"></div>
+                <div class="editor-field"><label for="topic">{{ t('Field / topic', 'المجال') }}</label><input id="topic" type="text" name="topic" value="{{ v('topic', paper.topic if paper else '') }}" placeholder="Reasoning"></div>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="venue">{{ t('Journal / venue', 'المجلة / الجهة') }}</label><input id="venue" type="text" name="venue" value="{{ v('venue', paper.venue if paper else '') }}" placeholder="Nature / arXiv"></div>
+                <div class="editor-field"><label for="year">{{ t('Year', 'السنة') }}</label><input id="year" type="number" name="year" min="1900" max="2100" value="{{ v('year', paper.year if paper else '') }}"></div>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="paper_url">{{ t('Original paper URL', 'رابط الورقة الأصلية') }}</label><input id="paper_url" type="url" name="paper_url" value="{{ v('paper_url', paper.paper_url if paper else '') }}" placeholder="https://arxiv.org/abs/..."></div>
+                <div class="editor-field"><label for="doi">{{ t('DOI', 'DOI') }}</label><input id="doi" type="text" name="doi" value="{{ v('doi', paper.doi if paper else '') }}" placeholder="10.1038/..."></div>
+            </div>
+        </section>
+
+        <section class="editor-card">
+            <div class="editor-card-head">
+                <span class="editor-icon is-teal"><svg class="icon" aria-hidden="true"><use href="#i-type"></use></svg></span>
+                <div><h2>{{ t('The explainer', 'الشرح') }}</h2><p>{{ t('Write in short, clear sentences. Avoid jargon, or define it in the terms section.', 'اكتب جملًا قصيرة وواضحة. تجنّب المصطلحات أو اشرحها في قسم المصطلحات.') }}</p></div>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="summary_en">{{ t('60-second summary (English)', 'ملخص ٦٠ ثانية (إنجليزي)') }}</label><textarea id="summary_en" name="summary_en" rows="4">{{ v('summary_en', paper.summary_en if paper else '') }}</textarea></div>
+                <div class="editor-field"><label for="summary_ar">{{ t('60-second summary (Arabic)', 'ملخص ٦٠ ثانية (عربي)') }}</label><textarea id="summary_ar" name="summary_ar" rows="4" dir="rtl" class="is-ar">{{ v('summary_ar', paper.summary_ar if paper else '') }}</textarea></div>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="method_en">{{ t('What they did (English)', 'ماذا فعلوا (إنجليزي)') }}</label><textarea id="method_en" name="method_en" rows="5">{{ v('method_en', paper.method_en if paper else '') }}</textarea></div>
+                <div class="editor-field"><label for="method_ar">{{ t('What they did (Arabic)', 'ماذا فعلوا (عربي)') }}</label><textarea id="method_ar" name="method_ar" rows="5" dir="rtl" class="is-ar">{{ v('method_ar', paper.method_ar if paper else '') }}</textarea></div>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="findings_en">{{ t('What they found (English)', 'ما وجدوه (إنجليزي)') }}</label><textarea id="findings_en" name="findings_en" rows="5">{{ v('findings_en', paper.findings_en if paper else '') }}</textarea></div>
+                <div class="editor-field"><label for="findings_ar">{{ t('What they found (Arabic)', 'ما وجدوه (عربي)') }}</label><textarea id="findings_ar" name="findings_ar" rows="5" dir="rtl" class="is-ar">{{ v('findings_ar', paper.findings_ar if paper else '') }}</textarea></div>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="beginner_en">{{ t('For beginners (English)', 'للمبتدئين (إنجليزي)') }}</label><textarea id="beginner_en" name="beginner_en" rows="5">{{ v('beginner_en', paper.beginner_en if paper else '') }}</textarea></div>
+                <div class="editor-field"><label for="beginner_ar">{{ t('For beginners (Arabic)', 'للمبتدئين (عربي)') }}</label><textarea id="beginner_ar" name="beginner_ar" rows="5" dir="rtl" class="is-ar">{{ v('beginner_ar', paper.beginner_ar if paper else '') }}</textarea></div>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="impact_en">{{ t('Why it matters (English)', 'لماذا تهم (إنجليزي)') }}</label><textarea id="impact_en" name="impact_en" rows="4">{{ v('impact_en', paper.impact_en if paper else '') }}</textarea></div>
+                <div class="editor-field"><label for="impact_ar">{{ t('Why it matters (Arabic)', 'لماذا تهم (عربي)') }}</label><textarea id="impact_ar" name="impact_ar" rows="4" dir="rtl" class="is-ar">{{ v('impact_ar', paper.impact_ar if paper else '') }}</textarea></div>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="limits_en">{{ t('Limits (English)', 'الحدود (إنجليزي)') }}</label><textarea id="limits_en" name="limits_en" rows="4">{{ v('limits_en', paper.limits_en if paper else '') }}</textarea></div>
+                <div class="editor-field"><label for="limits_ar">{{ t('Limits (Arabic)', 'الحدود (عربي)') }}</label><textarea id="limits_ar" name="limits_ar" rows="4" dir="rtl" class="is-ar">{{ v('limits_ar', paper.limits_ar if paper else '') }}</textarea></div>
+            </div>
+        </section>
+
+        <section class="editor-card">
+            <div class="editor-card-head">
+                <span class="editor-icon is-amber"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg></span>
+                <div><h2>{{ t('Terms and publishing', 'المصطلحات والنشر') }}</h2><p>{{ t('One term per line in the form: Term | Plain-language definition.', 'مصطلح واحد في كل سطر بهذا الشكل: المصطلح | تعريف مبسّط.') }}</p></div>
+            </div>
+            <div class="editor-field">
+                <label for="terms">{{ t('Terms to know', 'مصطلحات يجب معرفتها') }}</label>
+                <textarea id="terms" name="terms" rows="6" placeholder="Large language model | A model trained on huge amounts of text…">{{ form.get('terms', terms_text) }}</textarea>
+            </div>
+            <div class="editor-grid-2">
+                <div class="editor-field"><label for="display_order">{{ t('Display order', 'ترتيب العرض') }}</label><input id="display_order" type="number" name="display_order" min="0" value="{{ v('display_order', paper.display_order if paper else 0) }}"></div>
+                <div class="editor-field">
+                    <label>{{ t('Visibility', 'الظهور') }}</label>
+                    <label class="check-row"><input type="checkbox" name="is_published" {% if (form.get('is_published') if form else (paper.is_published if paper else True)) %}checked{% endif %}> {{ t('Published on the public page', 'منشورة في الصفحة العامة') }}</label>
+                    <label class="check-row"><input type="checkbox" name="is_featured" {% if (form.get('is_featured') if form else (paper.is_featured if paper else False)) %}checked{% endif %}> {{ t('Feature this paper', 'اجعلها الورقة المميزة') }}</label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">{{ t('Save paper', 'حفظ الورقة') }}</button>
+        </section>
+    </form>
+</div>
+{% endblock %}

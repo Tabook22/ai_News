@@ -951,6 +951,68 @@ class NationalEvent(db.Model):
 
 
 
+
+
+class ScientificPaper(db.Model):
+    """A curated AI paper, explained for beginners."""
+    __tablename__ = 'scientific_papers'
+    id = db.Column(db.Integer, primary_key=True)
+    title_en = db.Column(db.String(400), nullable=False)
+    title_ar = db.Column(db.String(400), default='')
+    authors = db.Column(db.String(400), default='')
+    venue = db.Column(db.String(240), default='')
+    year = db.Column(db.Integer)
+    paper_url = db.Column(db.Text, default='')
+    doi = db.Column(db.String(200), default='')
+    topic = db.Column(db.String(80), default='')
+    summary_en = db.Column(db.Text, default='')
+    summary_ar = db.Column(db.Text, default='')
+    method_en = db.Column(db.Text, default='')
+    method_ar = db.Column(db.Text, default='')
+    findings_en = db.Column(db.Text, default='')
+    findings_ar = db.Column(db.Text, default='')
+    impact_en = db.Column(db.Text, default='')
+    impact_ar = db.Column(db.Text, default='')
+    beginner_en = db.Column(db.Text, default='')
+    beginner_ar = db.Column(db.Text, default='')
+    limits_en = db.Column(db.Text, default='')
+    limits_ar = db.Column(db.Text, default='')
+    terms_json = db.Column(db.Text, default='[]')
+    is_published = db.Column(db.Boolean, default=True)
+    is_featured = db.Column(db.Boolean, default=False)
+    display_order = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'title_en': self.title_en or '',
+            'title_ar': self.title_ar or '',
+            'authors': self.authors or '',
+            'venue': self.venue or '',
+            'year': self.year,
+            'paper_url': self.paper_url or '',
+            'doi': self.doi or '',
+            'topic': self.topic or '',
+            'summary_en': self.summary_en or '',
+            'summary_ar': self.summary_ar or '',
+            'method_en': self.method_en or '',
+            'method_ar': self.method_ar or '',
+            'findings_en': self.findings_en or '',
+            'findings_ar': self.findings_ar or '',
+            'impact_en': self.impact_en or '',
+            'impact_ar': self.impact_ar or '',
+            'beginner_en': self.beginner_en or '',
+            'beginner_ar': self.beginner_ar or '',
+            'limits_en': self.limits_en or '',
+            'limits_ar': self.limits_ar or '',
+            'terms_json': self.terms_json or '[]',
+            'is_published': self.is_published if self.is_published is not None else True,
+            'is_featured': bool(self.is_featured),
+            'display_order': self.display_order or 0,
+            'created_at': self.created_at.isoformat() if self.created_at else '',
+        }
+
 class EventGallery(db.Model):
     """One titled, separate gallery per event."""
     __tablename__ = 'event_galleries'
@@ -7533,6 +7595,55 @@ def _apply_library_form(item):
     return None
 
 
+
+
+def seed_scientific_paper():
+    """Seed the first paper journey when the library is empty."""
+    try:
+        if ScientificPaper.query.first():
+            return
+        terms = [
+            {"term": "Large language model", "definition": "A neural network trained on huge amounts of text so it can predict and generate language."},
+            {"term": "Reinforcement learning", "definition": "Training by reward and feedback rather than by copying a fixed correct answer."},
+            {"term": "Chain of thought", "definition": "The intermediate reasoning steps a model writes before giving its final answer."},
+            {"term": "Reward", "definition": "A score that tells the model whether its answer was correct or followed the requested format."},
+            {"term": "GRPO", "definition": "Group Relative Policy Optimization: a reinforcement-learning method that compares answers within a group to estimate which ones are better."},
+            {"term": "Distillation", "definition": "Training a smaller model to imitate the useful behaviour of a larger model."},
+        ]
+        paper = ScientificPaper(
+            title_en="DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+            title_ar="DeepSeek-R1: تحفيز قدرة الاستدلال في النماذج اللغوية الكبيرة عبر التعلم المعزز",
+            authors="DeepSeek-AI",
+            venue="Nature 645, 633–638 (2025) · arXiv v2 (January 2026)",
+            year=2025,
+            paper_url="https://arxiv.org/abs/2501.12948",
+            doi="10.1038/s41586-025-09422-z",
+            topic="Reasoning",
+            summary_en="DeepSeek-R1 asks whether a language model can learn to reason without being trained on human-written step-by-step solutions. Its answer: reinforcement learning with simple, checkable rewards can make reasoning behaviours emerge.",
+            summary_ar="تسأل ورقة DeepSeek-R1 هل يمكن للنموذج اللغوي أن يتعلم الاستدلال دون التدريب على حلول خطوة بخطوة كتبها البشر. والإجابة أن التعلم المعزز بمكافآت بسيطة وقابلة للتحقق يمكن أن يُظهر سلوكيات الاستدلال.",
+            method_en="The team began with a strong base model and let it generate its own reasoning traces. Instead of copying human demonstrations, they rewarded correct answers and the requested answer format on maths, coding and STEM problems. They first produced R1-Zero, then added a small cold-start stage and a multi-stage training recipe to create R1. They also distilled R1's reasoning into smaller models.",
+            method_ar="بدأ الفريق بنموذج أساسي قوي وتركه يولّد مسارات استدلال خاصة به. فبدل نسخ حلول بشرية، كافأ النظام الإجابات الصحيحة والتنسيق المطلوب في مسائل الرياضيات والبرمجة والعلوم. أنتجوا أولًا R1-Zero، ثم أضافوا مرحلة بداية قصيرة ووصفة تدريب متعددة المراحل لإنتاج R1، كما نقلوا قدرات الاستدلال إلى نماذج أصغر.",
+            findings_en="R1-Zero spontaneously began checking its work, revisiting mistakes and trying different strategies. R1 performed strongly on verifiable reasoning benchmarks, and the distilled models picked up much of the same reasoning behaviour at a smaller size. The paper's central result is that reasoning can be incentivised rather than demonstrated.",
+            findings_ar="بدأ R1-Zero تلقائيًا بمراجعة عمله والعودة إلى الأخطاء وتجربة استراتيجيات مختلفة. وحقق R1 نتائج قوية في اختبارات الاستدلال القابلة للتحقق، واكتسبت النماذج المصغّرة كثيرًا من سلوك الاستدلال نفسه بحجم أصغر. والنتيجة المركزية للورقة هي أن الاستدلال يمكن تحفيزه بدل عرضه.",
+            impact_en="The paper helped move the field from collecting huge human chain-of-thought datasets toward reward design and reinforcement learning. It showed that strong reasoning can be trained with verifiable rewards and transferred to smaller models, lowering the cost of building reasoning systems.",
+            impact_ar="ساعدت الورقة على تحويل اهتمام المجال من جمع مجموعات ضخمة من سلاسل التفكير البشرية نحو تصميم المكافآت والتعلم المعزز. وأظهرت أن الاستدلال القوي يمكن تدريبه بمكافآت قابلة للتحقق ونقله إلى نماذج أصغر، ما يخفض كلفة بناء أنظمة الاستدلال.",
+            beginner_en="Imagine a student practising maths with an answer key but no worked solutions. They try a problem, check the final answer, and gradually invent their own scratchpad: checking steps, backing up, trying another route.\n\nDeepSeek-R1 does something similar. The model's 'scratchpad' is a chain of thought; reinforcement learning is the coaching signal that rewards correct answers. It is not handed a perfect human solution to imitate.",
+            beginner_ar="تخيّل طالبًا يتدرّب على الرياضيات لديه مفتاح إجابات فقط، دون حلول مشروحة. يحاول المسألة، ويتحقق من الإجابة النهائية، ثم يبتكر تدريجيًا طريقة خاصة للتفكير: يراجع الخطوات، ويعود للخلف، ويجرّب طريقًا آخر.\n\nيفعل DeepSeek-R1 شيئًا مشابهًا. 'المسودة' التي يكتبها النموذج هي سلسلة التفكير، والتعلم المعزز هو إشارة التدريب التي تكافئ الإجابات الصحيحة. النموذج لا يُعطى حلًا بشريًا مثاليًا ليقلّده.",
+            limits_en="The method depends on tasks with checkable answers, so maths, code and structured science are its strongest settings. It can learn shortcuts or reward-hacking strategies, and long reasoning traces cost more to run and are harder to audit. Strong benchmark scores do not automatically transfer to open-ended real-world decisions; safety, interpretability and evaluation remain open questions.",
+            limits_ar="تعتمد الطريقة على مهام لها إجابات قابلة للتحقق، لذا تكون الرياضيات والبرمجة والعلوم المنظمة أقوى مجالاتها. وقد يتعلم النموذج اختصارات أو استراتيجيات للتلاعب بالمكافأة، كما أن مسارات التفكير الطويلة تكلّف أكثر وتصعب مراجعتها. ولا تنتقل النتائج القوية في الاختبارات تلقائيًا إلى قرارات واقعية مفتوحة؛ تبقى السلامة وقابلية التفسير والتقييم أسئلة مفتوحة.",
+            terms_json=json.dumps(terms, ensure_ascii=False),
+            is_published=True,
+            is_featured=True,
+            display_order=0,
+        )
+        db.session.add(paper)
+        db.session.commit()
+        print("✅ First scientific paper journey seeded.")
+    except Exception as exc:
+        db.session.rollback()
+        print(f"⚠️ Scientific paper seed warning: {exc}")
+
+
 def seed_reference_library():
     """Fill the five shelves once. Later additions stay under the editor."""
     if LibraryReference.query.count():
@@ -8248,6 +8359,137 @@ def delete_event_photo(photo_id):
             pass
     flash('Gallery image deleted.', 'success')
     return redirect(url_for('event_gallery_admin', event_id=event_id))
+
+
+
+@app.route('/papers')
+def papers_page():
+    ar = get_lang_pref() == 'ar'
+    papers = (ScientificPaper.query
+              .filter(ScientificPaper.is_published.isnot(False))
+              .order_by(ScientificPaper.is_featured.desc(),
+                        ScientificPaper.display_order.asc(),
+                        ScientificPaper.created_at.desc())
+              .all())
+    featured = papers[0] if papers else None
+    archive = papers[1:] if len(papers) > 1 else []
+    return render_template('papers.html', paper=featured, papers=archive,
+                           ar=ar, terms=_paper_terms(featured) if featured else [])
+
+
+@app.route('/papers/<int:paper_id>')
+def paper_detail(paper_id):
+    ar = get_lang_pref() == 'ar'
+    paper = ScientificPaper.query.get_or_404(paper_id)
+    if not paper.is_published:
+        abort(404)
+    return render_template('papers.html', paper=paper, papers=[], ar=ar,
+                           terms=_paper_terms(paper))
+
+
+@app.route('/desk/papers')
+@login_required
+def papers_admin():
+    papers = (ScientificPaper.query
+              .order_by(ScientificPaper.is_featured.desc(),
+                        ScientificPaper.display_order.asc(),
+                        ScientificPaper.created_at.desc())
+              .all())
+    return render_template('papers_admin.html', papers=papers)
+
+
+@app.route('/desk/papers/new', methods=['GET', 'POST'])
+@login_required
+def add_paper():
+    if request.method == 'POST':
+        paper, error = _save_paper_from_form(None)
+        if error:
+            flash(error, 'error')
+            return render_template('paper_form.html', paper=None, form=request.form, terms_text='')
+        flash('Scientific paper added.', 'success')
+        return redirect(url_for('papers_admin'))
+    return render_template('paper_form.html', paper=None, form={}, terms_text='')
+
+
+@app.route('/desk/papers/<int:paper_id>/edit', methods=['GET', 'POST'])
+@login_required
+def edit_paper(paper_id):
+    paper = ScientificPaper.query.get_or_404(paper_id)
+    if request.method == 'POST':
+        paper, error = _save_paper_from_form(paper)
+        if error:
+            flash(error, 'error')
+            return render_template('paper_form.html', paper=paper, form=request.form, terms_text=_paper_terms_text(paper))
+        flash('Scientific paper updated.', 'success')
+        return redirect(url_for('papers_admin'))
+    return render_template('paper_form.html', paper=paper, form={}, terms_text=_paper_terms_text(paper))
+
+
+@app.route('/desk/papers/<int:paper_id>/delete', methods=['POST'])
+@login_required
+def delete_paper(paper_id):
+    paper = ScientificPaper.query.get_or_404(paper_id)
+    db.session.delete(paper)
+    db.session.commit()
+    flash('Scientific paper deleted.', 'success')
+    return redirect(url_for('papers_admin'))
+
+
+def _paper_terms(paper):
+    if not paper:
+        return []
+    try:
+        raw = json.loads(paper.terms_json or '[]')
+    except (TypeError, ValueError):
+        return []
+    result = []
+    for item in raw if isinstance(raw, list) else []:
+        if isinstance(item, dict) and item.get('term'):
+            result.append({'term': str(item.get('term')), 'definition': str(item.get('definition') or '')})
+    return result
+
+
+def _paper_terms_text(paper):
+    return "\n".join(f"{item['term']} | {item['definition']}" for item in _paper_terms(paper))
+
+
+def _paper_value(paper, field, form=None):
+    if form is not None:
+        return (form.get(field) or '').strip()
+    return getattr(paper, field, '') or ''
+
+
+def _save_paper_from_form(paper):
+    form = request.form
+    title_en = _paper_value(paper, 'title_en', form)
+    if not title_en:
+        return paper, 'An English paper title is required.'
+    if paper is None:
+        paper = ScientificPaper()
+        db.session.add(paper)
+    for field in ('title_en', 'title_ar', 'authors', 'venue', 'topic',
+                  'summary_en', 'summary_ar', 'method_en', 'method_ar',
+                  'findings_en', 'findings_ar', 'impact_en', 'impact_ar',
+                  'beginner_en', 'beginner_ar', 'limits_en', 'limits_ar',
+                  'paper_url', 'doi'):
+        setattr(paper, field, _paper_value(paper, field, form))
+    try:
+        paper.year = int(form.get('year') or 0) or None
+        paper.display_order = int(form.get('display_order') or 0)
+    except ValueError:
+        paper.year = None
+        paper.display_order = 0
+    paper.is_published = bool(form.get('is_published'))
+    paper.is_featured = bool(form.get('is_featured'))
+    terms = []
+    for line in (form.get('terms') or '').splitlines():
+        if '|' in line:
+            term, definition = line.split('|', 1)
+            if term.strip():
+                terms.append({'term': term.strip(), 'definition': definition.strip()})
+    paper.terms_json = json.dumps(terms, ensure_ascii=False)
+    db.session.commit()
+    return paper, None
 
 @app.route('/desk/library')
 @login_required
@@ -9024,6 +9266,7 @@ with app.app_context():
         print("✅ Database tables created/verified.")
         _ensure_event_galleries()
         _ensure_editorial_fields()
+        seed_scientific_paper()
         seed_reference_library()
         seed_glossary()
     except Exception as e:
