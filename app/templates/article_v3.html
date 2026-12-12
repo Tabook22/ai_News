@@ -114,6 +114,11 @@
                 {% if item.image_is_original %}
                 <span>{{ 'رسم تحريري أصلي' if ar else 'Original editorial illustration' }}</span>
                 <span>{{ item.image_credit or ('Nasser AI News' if not ar else 'ناصر أخبار الذكاء الاصطناعي') }}</span>
+                {% elif item.image_license and item.image_license.startswith('cc-') %}
+                <span>{{ 'صورة مجانية الترخيص' if ar else 'Free-licensed photograph' }}</span>
+                <span>
+                    {% if item.image_source_url %}<a href="{{ item.image_source_url }}" target="_blank" rel="noopener">{{ item.image_credit }}</a>{% else %}{{ item.image_credit }}{% endif %}
+                </span>
                 {% else %}
                 <span>{{ 'صورة من القصة الأصلية' if ar else 'Image from the original story' }}</span>
                 <span>{{ item.source }}</span>

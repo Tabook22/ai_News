@@ -21,6 +21,45 @@ PALETTES = {
     "campus": ("#14251e", "#3f6b4f", "#d6b36a", "#f3f0e4"),
     "ai": ("#071f2b", "#0e7490", "#f0b35b", "#f3f0e6"),
     "default": ("#101d26", "#155e63", "#d9a441", "#f3efe4"),
+    # Alternate colour families keep adjacent cards from looking identical.
+    "steel": ("#101820", "#34495e", "#e3b341", "#f2efe9"),
+    "ocean": ("#061826", "#0b4f6c", "#f2b544", "#f1eee7"),
+    "forest": ("#071f18", "#1e5b46", "#d8b36a", "#f3f0e6"),
+    "plum": ("#1a1024", "#4a1d5e", "#efb35e", "#f4eee8"),
+    "indigo": ("#111a42", "#334e9e", "#d7b36a", "#f4efe5"),
+    "rust": ("#26130e", "#7c2d12", "#eab676", "#f8f0e4"),
+    "burgundy": ("#2a1018", "#6b1d33", "#e4b363", "#f5ece6"),
+    "sand": ("#2b2115", "#7a5a36", "#e7c27a", "#f7f1e4"),
+    "media": ("#101a2d", "#3b4f8a", "#e6a94d", "#f2eff1"),
+    "finance": ("#101820", "#345b4a", "#d9b45a", "#f3f0e5"),
+    "health": ("#241018", "#7a2438", "#e6b35e", "#f7efe8"),
+    "climate": ("#102019", "#3f6b43", "#d8b36a", "#f3f0e2"),
+    "math": ("#111a3a", "#3d4f9b", "#d9b45a", "#f3efe5"),
+    "robot": ("#151c24", "#455a6b", "#d8b36a", "#f2efe8"),
+}
+PALETTE_FAMILIES = {
+    "security": ("security", "steel", "ocean", "plum"),
+    "policy": ("policy", "indigo", "steel"),
+    "research": ("research", "forest", "ocean", "sand"),
+    "products": ("products", "rust", "sand"),
+    "campus": ("campus", "forest", "burgundy"),
+    "ai": ("ai", "ocean", "indigo", "media"),
+    "default": ("default", "ocean", "forest", "plum", "indigo", "rust"),
+    "chat": ("ai", "ocean", "indigo", "plum"),
+    "globe": ("security", "policy", "indigo", "steel"),
+    "human": ("security", "burgundy", "plum"),
+    "lock": ("security", "steel", "plum"),
+    "city": ("policy", "indigo", "steel"),
+    "timeline": ("policy", "indigo", "sand", "steel"),
+    "media": ("media", "indigo", "ocean"),
+    "finance": ("finance", "sand", "indigo"),
+    "health": ("health", "burgundy", "plum"),
+    "climate": ("climate", "forest", "sand"),
+    "math": ("math", "indigo", "plum"),
+    "robot": ("robot", "steel", "burgundy"),
+    "molecule": ("research", "forest", "ocean"),
+    "chip": ("robot", "steel", "indigo"),
+    "network": ("default", "ocean", "forest", "plum"),
 }
 TOPIC_LABELS = {
     "security": "SECURITY",
@@ -411,7 +450,10 @@ def generate_editorial_cover(folder, title, topic="", source="", seed=None):
     key = hashlib.sha1((seed or title or "nasser").encode("utf-8")).hexdigest()[:16]
     rng = random.Random(key)
     motif = _choose_motif(title)
-    palette = PALETTES.get(topic or "default", PALETTES["default"])
+    family = (PALETTE_FAMILIES.get(motif)
+              or PALETTE_FAMILIES.get(topic or "")
+              or PALETTE_FAMILIES["default"])
+    palette = PALETTES[rng.choice(family)]
     ink, mid, accent, paper = palette
     width, height = 1200, 675
     image = Image.new("RGB", (width, height), ink)

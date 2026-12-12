@@ -272,6 +272,7 @@ class NewsItem(db.Model):
     source_image = db.Column(db.String(500), default='')
     image_credit = db.Column(db.String(300), default='')
     image_license = db.Column(db.String(40), default='')
+    image_source_url = db.Column(db.String(500), default='')
     image_is_original = db.Column(db.Boolean, default=False)
     attachment = db.Column(db.String(500))
     category = db.Column(db.String(50), default='sidebar')
@@ -338,6 +339,7 @@ class NewsItem(db.Model):
             "source_image": self.source_image or "",
             "image_credit": self.image_credit or "",
             "image_license": self.image_license or "",
+            "image_source_url": self.image_source_url or "",
             "image_is_original": bool(self.image_is_original),
             "attachment": self.attachment,
             "category": self.category,
@@ -4535,7 +4537,7 @@ def _house_cover(title, topic, source):
         folder = os.path.join(app.config['UPLOAD_FOLDER'], 'images', 'generated')
         filename = generate_editorial_cover(
             folder, title or "The brief", topic or "", source or "",
-            seed=(title or "The brief") + "|semantic-v4",
+            seed=(title or "The brief") + "|semantic-v5",
         )
         return f"/static/uploads/images/generated/{filename}"
     except Exception as exc:
@@ -9034,6 +9036,7 @@ def _ensure_editorial_fields():
             'source_image': "VARCHAR(500) DEFAULT ''",
             'image_credit': "VARCHAR(300) DEFAULT ''",
             'image_license': "VARCHAR(40) DEFAULT ''",
+            'image_source_url': "VARCHAR(500) DEFAULT ''",
             'image_is_original': "BOOLEAN DEFAULT 0",
         }
         with db.engine.connect() as conn:
