@@ -32,7 +32,7 @@ def main():
             try:
                 result = make_free_photo_cover(
                     folder, item.title, topic, item.source or "",
-                    seed=item.id + "|free-photo-v1",
+                    seed=item.id + "|free-photo-v2",
                 )
             except Exception as exc:
                 print(f"SKIP (photo failed): {title}: {exc}")

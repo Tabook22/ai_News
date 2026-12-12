@@ -159,10 +159,10 @@ def _cover(image, title, topic, source, credit, seed):
     topic_font = _font("sans", 14)
     small_font = _font("sans", 12)
     source_font = _font("regular", 15)
-    draw.text((56, 52), "NASSER AI NEWS", font=brand_font, fill=paper + (245,))
-    draw.text((56, 84), f"{topic.upper() or 'THE BRIEF'}  /  FREE-LICENSED PHOTO",
+    draw.text((56, 78), "NASSER AI NEWS", font=brand_font, fill=paper + (245,))
+    draw.text((56, 110), f"{topic.upper() or 'THE BRIEF'}  /  FREE-LICENSED PHOTO",
               font=topic_font, fill=accent + (235,))
-    draw.line((56, 116, 560, 116), fill=paper + (70,), width=1)
+    draw.line((56, 142, 560, 142), fill=paper + (70,), width=1)
 
     title_font, lines, size = _fit_title(draw, title, 690, 4)
     y = 176
