@@ -4545,6 +4545,47 @@ def _house_cover(title, topic, source):
         return ""
 
 
+
+
+def _cover_for_story(title, topic, source):
+    """Prefer a relevant free-licensed photo for named real-world subjects.
+
+    General AI stories keep the original house illustration. The photo search
+    is deliberately limited to concrete subjects where a real photograph is
+    likely to be more informative than an abstract motif.
+    """
+    text = (title or "").lower()
+    triggers = ("london", "power grid", "data center", "data centre",
+                "scientist", "laboratory", "conference", "stock market",
+                "investing in", "city street")
+    if any(trigger in text for trigger in triggers):
+        try:
+            from free_photos import make_free_photo_cover
+            folder = os.path.join(app.config['UPLOAD_FOLDER'], 'images', 'generated')
+            photo = make_free_photo_cover(
+                folder, title, topic or "", source or "",
+                seed=(title or "") + "|free-photo-v2",
+            )
+            if photo:
+                return {
+                    "path": photo["path"],
+                    "credit": photo["credit"],
+                    "license": photo["license"],
+                    "source_url": photo["source_url"],
+                    "is_original": False,
+                }
+        except Exception as exc:
+            print(f"Free photo skipped: {exc}")
+    path = _house_cover(title, topic, source)
+    return {
+        "path": path or "",
+        "credit": "Nasser AI News editorial illustration" if path else "",
+        "license": "generated" if path else "source",
+        "source_url": "",
+        "is_original": bool(path),
+    }
+
+
 def import_daily_top_stories(limit=5, force=False):
     """
     Pull the day's most important global AI stories and file the new ones
@@ -4598,7 +4639,8 @@ def import_daily_top_stories(limit=5, force=False):
             source_title, story.get("summary") or "", story.get("source") or ""
         )
         topic = infer_topic(editorial["title"], editorial["summary"], story.get("source") or "")
-        image = _house_cover(editorial["title"], topic, story.get("source") or "")
+        cover = _cover_for_story(editorial["title"], topic, story.get("source") or "")
+        image = cover["path"]
         _title, title_ar, summary_en, summary_ar, _body, _body_ar = ensure_bilingual_content(
             title_en=editorial["title"],
             summary_en=editorial["summary"],
@@ -4622,9 +4664,10 @@ def import_daily_top_stories(limit=5, force=False):
             image=image or "",
             source_title=source_title[:490],
             source_image=source_image,
-            image_credit="Nasser AI News editorial illustration" if image else "",
-            image_license="generated" if image else "source",
-            image_is_original=bool(image),
+            image_credit=cover["credit"],
+            image_license=cover["license"],
+            image_source_url=cover["source_url"],
+            image_is_original=cover["is_original"],
             category="second",
             article_type="external",
             is_published=True,
@@ -4684,7 +4727,8 @@ def _store_brief_story(story):
         source_title, story.get("summary") or "", story.get("source") or ""
     )
     topic = infer_topic(editorial["title"], editorial["summary"], story.get("source") or "")
-    image = _house_cover(editorial["title"], topic, story.get("source") or "")
+    cover = _cover_for_story(editorial["title"], topic, story.get("source") or "")
+    image = cover["path"]
     _title, title_ar, summary_en, summary_ar, _body, _body_ar = ensure_bilingual_content(
         title_en=editorial["title"],
         summary_en=editorial["summary"],
@@ -4708,9 +4752,10 @@ def _store_brief_story(story):
         image=image or "",
         source_title=source_title[:490],
         source_image=source_image,
-        image_credit="Nasser AI News editorial illustration" if image else "",
-        image_license="generated" if image else "source",
-        image_is_original=bool(image),
+        image_credit=cover["credit"],
+        image_license=cover["license"],
+        image_source_url=cover["source_url"],
+        image_is_original=cover["is_original"],
         category="second",
         article_type="external",
         is_published=True,
