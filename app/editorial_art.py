@@ -87,10 +87,14 @@ def _choose_motif(title):
     text = (title or "").lower()
     if "quantum computer" in text:
         return "chip"
+    if any(word in text for word in ("scientist", "scientific")):
+        return "molecule"
+    if any(word in text for word in ("review", "year in", "recap", "roundup", "what happened")):
+        return "timeline"
     if any(word in text for word in ("quantum", "encrypt", "cryptograph", "lock", "security", "secure",
                                      "detector", "watermark", "trust", "fraud", "phishing", "threat")):
         return "lock"
-    if any(word in text for word in ("race", "china", "u.s.", "world", "global", "camps")):
+    if any(word in text for word in ("race", "china", "u.s.", "global race", "rival camps", "camps")):
         return "globe"
     if any(word in text for word in ("invest", "funding", "market", "money", "startup", "business",
                                      "revenue", "valuation", "economy", "pricing")):
@@ -226,6 +230,24 @@ def _draw_motif(draw, motif, cx, cy, accent, paper, mid, rng, small_font):
             draw.ellipse((cx - 150 + 300 * pos - 8, yy - 8, cx - 150 + 300 * pos + 8, yy + 8),
                          fill=A + (240,))
         draw.text((cx - 40, cy + 244), "IN CONVERSATION", font=small_font, fill=P + (170,))
+
+    elif motif == "timeline":
+        # A year/week in review: a clean editorial timeline, not a generic network.
+        draw.rounded_rectangle((cx - 180, cy - 150, cx + 180, cy + 120), radius=18,
+                               outline=P + (115,), width=2)
+        axis_x = cx - 120
+        draw.line((axis_x, cy - 112, axis_x, cy + 82), fill=P + (150,), width=3)
+        labels = ("JAN", "JUN", "DEC")
+        highlights = (36, 92, 148)
+        for i, (label, height) in enumerate(zip(labels, highlights)):
+            yy = cy - 92 + i * 82
+            draw.ellipse((axis_x - 9, yy - 9, axis_x + 9, yy + 9), fill=A + (240,))
+            draw.line((axis_x + 14, yy, axis_x + 38, yy), fill=P + (140,), width=2)
+            draw.text((axis_x + 46, yy - 8), label, font=small_font, fill=P + (175,))
+            draw.rounded_rectangle((axis_x + 96, yy - 24, axis_x + 96 + height, yy + 24),
+                                   radius=5, fill=A + (50 + i * 20,), outline=A + (180,), width=1)
+        draw.line((axis_x + 96, cy + 82, cx + 155, cy + 82), fill=P + (130,), width=2)
+        draw.text((cx - 68, cy + 150), "THE YEAR IN REVIEW", font=small_font, fill=P + (175,))
 
     elif motif == "finance":
         # Markets and investment: a compact candlestick chart with a result line.
@@ -399,27 +421,44 @@ def generate_editorial_cover(folder, title, topic="", source="", seed=None):
         t = y / max(1, height - 1)
         draw.line([(0, y), (width, y)], fill=_mix(ink, mid, min(.72, t * .9)) + (255,))
 
-    # Large, non-representational geometry: circles, arcs, and a signal grid.
+    # The background follows the scene instead of repeating one template.
     cx, cy = int(width * .78), int(height * .45)
-    for radius, alpha in ((330, 24), (265, 32), (200, 44), (135, 54), (70, 70)):
-        draw.ellipse((cx - radius, cy - radius, cx + radius, cy + radius),
-                     outline=_mix(accent, paper, .12) + (alpha,), width=2)
-    for i in range(7):
-        x = 760 + i * 36
-        draw.arc((x - 210, 88, x + 190, 590), 205, 335,
-                 fill=_hex(accent) + (35 + i * 9,), width=2)
-    for i in range(14):
-        x = 650 + i * 42
-        draw.line([(x, 0), (x + 190, height)], fill=_mix(paper, mid, .4) + (18,), width=1)
-    for row in range(5):
-        for col in range(9):
-            px, py = 760 + col * 40, 100 + row * 40
-            draw.ellipse((px, py, px + 3, py + 3), fill=_hex(paper) + (65,))
-    # Bold diagonal ribbon, clipped by the canvas.
-    draw.polygon([(0, 560), (610, 350), (760, 410), (210, 675), (-80, 675)],
-                 fill=_hex(accent) + (190,))
-    draw.polygon([(0, 600), (610, 390), (680, 420), (370, 675), (-60, 675)],
-                 fill=_hex(paper) + (30,))
+    ring_motifs = {"lock", "globe", "human", "chat"}
+    if motif in ring_motifs:
+        for radius, alpha in ((330, 24), (265, 32), (200, 44), (135, 54), (70, 70)):
+            draw.ellipse((cx - radius, cy - radius, cx + radius, cy + radius),
+                         outline=_mix(accent, paper, .12) + (alpha,), width=2)
+        for i in range(7):
+            x = 760 + i * 36
+            draw.arc((x - 210, 88, x + 190, 590), 205, 335,
+                     fill=_hex(accent) + (35 + i * 9,), width=2)
+    elif motif == "media":
+        for i in range(11):
+            y = 180 + i * 38
+            draw.line((690, y, 1160, y), fill=_mix(paper, mid, .35) + (34,), width=1)
+        for i in range(18):
+            x = 700 + i * 26
+            draw.line((x, 430, x, 430 + (i % 4) * 12), fill=_hex(accent) + (55,), width=2)
+    elif motif in {"city", "finance", "timeline"}:
+        for x in range(680, 1180, 38):
+            draw.line((x, 120, x, 580), fill=_mix(paper, mid, .45) + (22,), width=1)
+        for y in range(150, 600, 38):
+            draw.line((680, y, 1180, y), fill=_mix(paper, mid, .45) + (22,), width=1)
+    else:
+        for i in range(15):
+            x = 680 + i * 38
+            draw.line([(x, 90), (x + 150, 590)], fill=_mix(paper, mid, .4) + (16,), width=1)
+        for row in range(6):
+            for col in range(9):
+                px, py = 720 + col * 42, 105 + row * 42
+                draw.ellipse((px, py, px + 2, py + 2), fill=_hex(paper) + (55,))
+
+    if motif == "network":
+        # Only the neutral fallback keeps the diagonal ribbon.
+        draw.polygon([(0, 560), (610, 350), (760, 410), (210, 675), (-80, 675)],
+                     fill=_hex(accent) + (190,))
+        draw.polygon([(0, 600), (610, 390), (680, 420), (370, 675), (-60, 675)],
+                     fill=_hex(paper) + (30,))
     draw.rounded_rectangle((56, 50, 690, 140), radius=8,
                            fill=_hex(ink) + (120,), outline=_hex(paper) + (52,), width=1)
 
