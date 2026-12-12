@@ -4535,7 +4535,7 @@ def _house_cover(title, topic, source):
         folder = os.path.join(app.config['UPLOAD_FOLDER'], 'images', 'generated')
         filename = generate_editorial_cover(
             folder, title or "The brief", topic or "", source or "",
-            seed=(title or "The brief") + "|semantic-v3",
+            seed=(title or "The brief") + "|semantic-v4",
         )
         return f"/static/uploads/images/generated/{filename}"
     except Exception as exc:

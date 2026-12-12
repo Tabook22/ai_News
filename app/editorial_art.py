@@ -97,7 +97,7 @@ def _choose_motif(title):
     if any(word in text for word in ("race", "china", "u.s.", "global race", "rival camps", "camps")):
         return "globe"
     if any(word in text for word in ("invest", "funding", "market", "money", "startup", "business",
-                                     "revenue", "valuation", "economy", "pricing")):
+                                     "revenue", "valuation", "economy", "pricing", "job", "wage")):
         return "finance"
     if any(word in text for word in ("music", "audio", "speech", "transcription", "video", "youtube",
                                      "podcast", "song", "sound")):
@@ -113,7 +113,8 @@ def _choose_motif(title):
                                      "san francisco", "city", "congress", "schumer")):
         return "city"
     if any(word in text for word in ("climate", "energy", "emissions", "environment", "sustainability",
-                                     "weed", "pesticide", "farm", "crop", "laser", "agriculture")):
+                                     "weed", "pesticide", "farm", "crop", "laser", "agriculture",
+                                     "power", "grid", "datacenter", "data center", "pollution")):
         return "climate"
     if any(word in text for word in ("robot", "humanoid", "robotics", "toy", "drone")):
         return "robot"
@@ -122,7 +123,7 @@ def _choose_motif(title):
     if any(word in text for word in ("protein", "molecule", "research")):
         return "molecule"
     if any(word in text for word in ("chip", "gpu", "processor", "computer", "model", "coding",
-                                     "software", "agent", "nvidia")):
+                                     "software", "agent", "nvidia", "gpt", "llm")):
         return "chip"
     return "network"
 
