@@ -6024,6 +6024,8 @@ def article_classroom(item_id):
     assign_desk(story)
     title = _v3_text(story, ar, 'title', 'title_ar')
     summary = _v3_text(story, ar, 'summary', 'summary_ar')
+    if (summary or '').strip().lower() in ('no summary provided.', 'no summary provided', 'لا يوجد ملخص.'):
+        summary = ''
     why = _v3_text(story, ar, 'lesson_why', 'lesson_why_ar')
     ask = _v3_text(story, ar, 'lesson_ask', 'lesson_ask_ar')
     term = _v3_text(story, ar, 'lesson_term', 'lesson_term_ar')
@@ -6032,7 +6034,9 @@ def article_classroom(item_id):
     if term and all((t.get('en') or '').lower() != term.lower() for t in terms):
         terms = [{'en': term, 'ar_name': term, 'def_en': gloss, 'def_ar': gloss, 'cat': 'concept'}] + terms
     terms = terms[:4]
-    first = _first_sentence(summary, 220) if summary else summary
+    first = (_first_sentence(summary, 220) if summary else '')
+    if not first:
+        first = 'See the original report for the central development.' if not ar else 'راجع التقرير الأصلي لمعرفة التطور المركزي.'
     questions = []
     if ask:
         questions.append(ask)

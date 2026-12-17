@@ -48,7 +48,7 @@
                         <div>
                             <span class="studio-kicker">{{ lead.source or t('The brief', 'الموجز') }}</span>
                             <h3>{{ lead.title }}</h3>
-                            <p>{{ lead.summary | truncate(150) if lead.summary else '' }}</p>
+                            <p>{{ (lead.summary or '') | truncate(150) }}</p>
                             <div class="studio-actions">
                                 <a href="{{ url_for('magazine_detail', item_id=lead.id) }}" target="_blank" rel="noopener">{{ t('Open', 'فتح') }} ↗</a>
                                 <a href="{{ url_for('edit_news', item_id=lead.id) }}">{{ t('Edit story', 'تعديل القصة') }}</a>

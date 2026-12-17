@@ -25,7 +25,7 @@
                 <div>
                     <span class="paper-label">{{ 'ابدأ من هنا' if is_ar else 'Start here' }}</span>
                     <h2>{{ 'الخلاصة في ٦٠ ثانية' if is_ar else 'The 60-second brief' }}</h2>
-                    <p>{{ summary }}</p>
+                    <p>{{ summary or ("هذا التقرير يشير إلى المصدر الأصلي؛ اقرأ التقرير الكامل لمعرفة التفاصيل." if is_ar else "This story is a short pointer to the original report. Read the original for the full details.") }}</p>
                 </div>
             </section>
 
