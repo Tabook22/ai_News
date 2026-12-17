@@ -126,7 +126,7 @@ def _choose_motif(title):
     text = (title or "").lower()
     if "quantum computer" in text:
         return "chip"
-    if any(word in text for word in ("scientist", "scientific")):
+    if any(word in text for word in ("scientist", "scientific", "science")):
         return "molecule"
     if any(word in text for word in ("review", "year in", "recap", "roundup", "what happened")):
         return "timeline"
@@ -136,20 +136,21 @@ def _choose_motif(title):
     if any(word in text for word in ("race", "china", "u.s.", "global race", "rival camps", "camps")):
         return "globe"
     if any(word in text for word in ("invest", "funding", "market", "money", "startup", "business",
-                                     "revenue", "valuation", "economy", "pricing", "job", "wage")):
+                                     "revenue", "valuation", "economy", "pricing", "job", "wage",
+                                     "chart", "charts", "billion", "pay")):
         return "finance"
     if any(word in text for word in ("music", "audio", "speech", "transcription", "video", "youtube",
-                                     "podcast", "song", "sound")):
+                                     "podcast", "song", "sound", "gaming", "game")):
         return "media"
     if any(word in text for word in ("gemini", "conversation", "chat", "api", "developer", "instruction")):
         return "chat"
-    if any(word in text for word in ("pregnancy", "health", "medical", "hospital", "patient", "disease", "birth")):
+    if any(word in text for word in ("pregnancy", "health", "medical", "hospital", "patient", "disease", "birth", "biomed", "medicine")):
         return "health"
     if any(word in text for word in ("extinction", "human", "control", "risk", "warn", "doom",
                                      "fear", "violence", "harm", "responsible")):
         return "human"
     if any(word in text for word in ("regulation", "protest", "london", "street", "government", "law",
-                                     "san francisco", "city", "congress", "schumer")):
+                                     "san francisco", "city", "congress", "schumer", "election", "vote")):
         return "city"
     if any(word in text for word in ("climate", "energy", "emissions", "environment", "sustainability",
                                      "weed", "pesticide", "farm", "crop", "laser", "agriculture",
