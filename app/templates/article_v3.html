@@ -204,6 +204,11 @@
             {% endif %}
         </div>
 
+        <div class="article-teach-row">
+            <a class="btn btn-secondary" href="{{ url_for('article_classroom', item_id=item.id) }}">{{ 'درّس هذه القصة' if ar else 'Teach this story' }} <span aria-hidden="true">→</span></a>
+            <span>{{ 'حزمة صفية جاهزة للطباعة: ملخص، مصطلحات، أسئلة، اختبار ونشاط.' if ar else 'Printable classroom pack: brief, terms, questions, quiz and activity.' }}</span>
+        </div>
+
         <div class="share-row">
             <span class="eyebrow">{{ 'شارك' if ar else 'Share' }}</span>
             {% set share_text = (title ~ ' — ' ~ request.base_url) | urlencode %}

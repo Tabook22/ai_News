@@ -1,0 +1,116 @@
+{% extends "public_v3.html" %}
+{% set is_ar = ar %}
+
+{% block page_title %}{{ 'درّس هذه القصة' if is_ar else 'Teach this story' }} — {{ title }} — {{ magazine_name }}{% endblock %}
+{% block page_desc %}{{ 'حزمة classroom جاهزة للطباعة: ملخص، مصطلحات، أسئلة نقاش، اختبار، ونشاط صفي.' if is_ar else 'A printable classroom pack: summary, terms, discussion questions, quiz and activity.' }}{% endblock %}
+
+{% block content %}
+<div class="wrap classroom-page">
+    <div class="classroom-topno-print">
+        <a href="{{ url_for('magazine_detail', item_id=item.id) }}">← {{ 'العودة إلى القصة' if is_ar else 'Back to the story' }}</a>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">{{ 'اطبع / حمّل PDF' if is_ar else 'Print / save PDF' }}</button>
+    </div>
+
+    <header class="classroom-hero">
+        <span class="eyebrow">{{ 'حزمة التدريس' if is_ar else 'Teach this story' }}</span>
+        <h1>{{ title }}</h1>
+        <p>{{ 'إعداد' if is_ar else 'From' }} {{ source }} · {{ reading_minutes }} {{ 'دقائق قراءة' if is_ar else 'min read' }}{% if published %} · {{ published }}{% endif %}</p>
+        <span class="classroom-stamp">{{ 'للصف الدراسي' if is_ar else 'For the classroom' }}</span>
+    </header>
+
+    <div class="classroom-layout">
+        <article class="classroom-pack">
+            <section class="classroom-section">
+                <span class="classroom-number">01</span>
+                <div>
+                    <span class="paper-label">{{ 'ابدأ من هنا' if is_ar else 'Start here' }}</span>
+                    <h2>{{ 'الخلاصة في ٦٠ ثانية' if is_ar else 'The 60-second brief' }}</h2>
+                    <p>{{ summary }}</p>
+                </div>
+            </section>
+
+            {% if terms %}
+            <section class="classroom-section">
+                <span class="classroom-number">02</span>
+                <div>
+                    <span class="paper-label">{{ 'مصطلحات أساسية' if is_ar else 'Key terms' }}</span>
+                    <h2>{{ 'كلمات يجب أن يعرفها الطالب' if is_ar else 'Words students should know' }}</h2>
+                    <dl class="classroom-terms">
+                        {% for term in terms %}
+                        <div><dt>{{ (term.ar_name or term.en) if is_ar else term.en }}</dt><dd>{{ (term.def_ar or term.def_en) if is_ar else (term.def_en or term.def_ar) }}</dd></div>
+                        {% endfor %}
+                    </dl>
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="classroom-section">
+                <span class="classroom-number">03</span>
+                <div>
+                    <span class="paper-label">{{ 'نقاش صفي' if is_ar else 'Discussion' }}</span>
+                    <h2>{{ 'أسئلة تفتح الحوار' if is_ar else 'Questions that open the room' }}</h2>
+                    <ol class="classroom-questions">
+                        {% for question in questions %}<li>{{ question }}</li>{% endfor %}
+                    </ol>
+                </div>
+            </section>
+
+            <section class="classroom-section">
+                <span class="classroom-number">04</span>
+                <div>
+                    <span class="paper-label">{{ 'تأكد من الفهم' if is_ar else 'Check understanding' }}</span>
+                    <h2>{{ 'خمسة أسئلة قصيرة' if is_ar else 'Five short questions' }}</h2>
+                    <ol class="classroom-quiz">
+                        {% for q in quiz %}
+                        <li>
+                            <b>{{ q.question }}</b>
+                            <span class="classroom-answer"><strong>{{ 'إجابة مقترحة:' if is_ar else 'Suggested answer:' }}</strong> {{ q.answer }}</span>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                </div>
+            </section>
+
+            <section class="classroom-section classroom-activity">
+                <span class="classroom-number">05</span>
+                <div>
+                    <span class="paper-label">{{ 'نشاط ١٠ دقائق' if is_ar else 'Ten-minute activity' }}</span>
+                    <h2>{{ activity.title }}</h2>
+                    <ol class="classroom-questions">
+                        {% for step in activity.steps %}<li>{{ step }}</li>{% endfor %}
+                    </ol>
+                </div>
+            </section>
+
+            <div class="classroom-source">
+                <b>{{ 'المصدر الأصلي:' if is_ar else 'Original source:' }}</b> {{ source }}
+                {% if source_url and not source_url.startswith('manual-') %}<a href="{{ source_url }}" target="_blank" rel="noopener">{{ 'اقرأ التقرير الأصلي ↗' if is_ar else 'Read the original report ↗' }}</a>{% endif %}
+            </div>
+        </article>
+
+        <aside class="classroom-aside">
+            <section>
+                <span class="eyebrow">{{ 'كيف تستخدمها' if is_ar else 'How to use it' }}</span>
+                <ol>
+                    <li>{{ 'اعرض الملخص أولًا دون عرض بقية الحزمة.' if is_ar else 'Show the brief first, before the rest of the pack.' }}</li>
+                    <li>{{ 'اسأل الطلبة عن ادعاء واحد يحتاج دليلًا.' if is_ar else 'Ask students to name one claim that needs evidence.' }}</li>
+                    <li>{{ 'اجعلهم يقرؤون المصدر الأصلي قبل النقاش.' if is_ar else 'Have them open the original source before the discussion.' }}</li>
+                    <li>{{ 'اعرض الإجابات المقترحة بعد النقاش لا قبله.' if is_ar else 'Reveal suggested answers after the discussion, not before.' }}</li>
+                </ol>
+            </section>
+            <section>
+                <span class="eyebrow">{{ 'وقت الحصة' if is_ar else 'Lesson timing' }}</span>
+                <ul class="classroom-timing">
+                    <li><b>5′</b><span>{{ 'الملخص' if is_ar else 'Brief' }}</span></li>
+                    <li><b>10′</b><span>{{ 'النقاش' if is_ar else 'Discussion' }}</span></li>
+                    <li><b>10′</b><span>{{ 'الاختبار' if is_ar else 'Check understanding' }}</span></li>
+                    <li><b>10′</b><span>{{ 'النشاط' if is_ar else 'Activity' }}</span></li>
+                </ul>
+            </section>
+            {% if item.url and not item.url.startswith('manual-') %}
+            <a class="classroom-source-link" href="{{ item.url }}" target="_blank" rel="noopener">{{ 'افتح المصدر الأصلي' if is_ar else 'Open the original source' }} ↗</a>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+{% macro t(en, ar) %}{{ ar if admin_ar else en }}{% endmacro %}
+
+{% block page_title %}{{ t('Story Studio', 'استوديو القصص') }}{% endblock %}
+
+{% block content %}
+<div class="res-page studio-page">
+    <div class="editor-top">
+        <div>
+            <p class="editor-eyebrow">{{ t('Issue building · human in the loop', 'بناء العدد · القرار للمحرر') }}</p>
+            <h1>{{ t('Story Studio', 'استوديو القصص') }}</h1>
+            <p class="editor-dek">{{ t('See the next issue as one board. Repair what is weak, then open the live magazine.', 'شاهد العدد القادم كلوحة واحدة. أصلح الضعيف ثم افتح المجلة.') }}</p>
+        </div>
+        <div class="editor-top-actions">
+            <a class="btn btn-secondary" href="{{ url_for('magazine_view') }}" target="_blank" rel="noopener">{{ t('Open live issue', 'افتح العدد الحالي') }} ↗</a>
+            <a class="btn btn-primary" href="{{ url_for('newsroom') }}">{{ t('Newsroom', 'غرفة الأخبار') }}</a>
+        </div>
+    </div>
+
+    <section class="studio-checks" aria-label="{{ t('Issue readiness', 'جاهزية العدد') }}">
+        {% for check in checks %}
+        <div class="studio-check {{ 'is-ok' if check.ok else 'is-warn' }}">
+            <span class="studio-check-mark" aria-hidden="true">{{ '✓' if check.ok else '!' }}</span>
+            <div>
+                <b>{{ check.label }}</b>
+                <span>{{ check.detail }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+
+    <div class="studio-grid">
+        <div class="studio-main">
+            <section class="studio-section">
+                <div class="studio-head">
+                    <div>
+                        <span class="eyebrow">{{ t('Current issue', 'العدد الحالي') }}</span>
+                        <h2>{{ t('The front page at a glance', 'الواجهة بنظرة واحدة') }}</h2>
+                    </div>
+                    <span class="studio-date">{{ today.strftime('%d %B %Y') }}</span>
+                </div>
+
+                <article class="studio-slot is-lead">
+                    <div class="studio-slot-label">{{ t('Cover story', 'قصة الغلاف') }}</div>
+                    {% if lead %}
+                    <div class="studio-slot-body">
+                        {% if lead.image %}<img src="{{ lead.image }}" alt="">{% endif %}
+                        <div>
+                            <span class="studio-kicker">{{ lead.source or t('The brief', 'الموجز') }}</span>
+                            <h3>{{ lead.title }}</h3>
+                            <p>{{ lead.summary | truncate(150) if lead.summary else '' }}</p>
+                            <div class="studio-actions">
+                                <a href="{{ url_for('magazine_detail', item_id=lead.id) }}" target="_blank" rel="noopener">{{ t('Open', 'فتح') }} ↗</a>
+                                <a href="{{ url_for('edit_news', item_id=lead.id) }}">{{ t('Edit story', 'تعديل القصة') }}</a>
+                                <form method="POST" action="{{ url_for('studio_refresh_cover', item_id=lead.id) }}"><button type="submit">{{ t('New cover', 'غلاف جديد') }}</button></form>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="studio-empty">{{ t('No published lead story. Publish one from the newsroom.', 'لا توجد قصة غلاف منشورة. انشر واحدة من غرفة الأخبار.') }}</p>
+                    {% endif %}
+                </article>
+
+                <article class="studio-slot">
+                    <div class="studio-slot-head">
+                        <span class="studio-slot-label">{{ t('Daily Signal', 'الإشارة اليومية') }}</span>
+                        <span>{{ briefs|length }} / 4</span>
+                    </div>
+                    {% if briefs %}
+                    <ol class="studio-briefs">
+                        {% for story in briefs %}
+                        <li>
+                            <a href="{{ url_for('magazine_detail', item_id=story.id) }}" target="_blank" rel="noopener">{{ story.title }}</a>
+                            <span>{{ story.source }}</span>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                    {% else %}
+                    <p class="studio-empty">{{ t('No brief stories available.', 'لا توجد قصص موجزة.') }}</p>
+                    {% endif %}
+                </article>
+
+                <div class="studio-pair">
+                    <article class="studio-slot">
+                        <div class="studio-slot-label">{{ t('Paper of the moment', 'ورقة اللحظة') }}</div>
+                        {% if paper %}
+                        <h3>{{ paper.title_en[:100] }}</h3>
+                        <p>{{ paper.authors }} · {{ paper.venue }}</p>
+                        <div class="studio-actions"><a href="{{ url_for('paper_detail', paper_id=paper.id) }}" target="_blank" rel="noopener">{{ t('Open paper', 'افتح الورقة') }} ↗</a><a href="{{ url_for('edit_paper', paper_id=paper.id) }}">{{ t('Edit', 'تعديل') }}</a></div>
+                        {% else %}
+                        <p class="studio-empty">{{ t('No paper selected.', 'لم تُختر ورقة.') }}</p>
+                        {% endif %}
+                    </article>
+                    <article class="studio-slot">
+                        <div class="studio-slot-label">{{ t('Question of the Day', 'سؤال اليوم') }}</div>
+                        {% if question %}
+                        <h3>{{ question.question_en | truncate(110) }}</h3>
+                        <p>{{ question.question_date.strftime('%d %b %Y') }}</p>
+                        <div class="studio-actions"><a href="{{ url_for('edit_question', question_id=question.id) }}">{{ t('Edit question', 'تعديل السؤال') }}</a></div>
+                        {% else %}
+                        <p class="studio-empty">{{ t('Nothing scheduled for today. The homepage hides the question rather than showing an old one.', 'لا يوجد سؤال مجدول اليوم. تخفي المجلة السؤال بدل عرض سؤال قديم.') }}</p>
+                        <div class="studio-actions"><a href="{{ url_for('add_question') }}">{{ t('Schedule a question', 'جدولة سؤال') }}</a></div>
+                        {% endif %}
+                    </article>
+                </div>
+
+                {% if active_event %}
+                <article class="studio-slot studio-event">
+                    <div class="studio-slot-label">{{ t('National moment', 'لحظة وطنية') }}</div>
+                    <h3>{{ active_event.title_en }}</h3>
+                    <p>{{ active_event.event_date.strftime('%d %B %Y') }}{% if active_event.location_en %} · {{ active_event.location_en }}{% endif %}</p>
+                    <div class="studio-actions"><a href="{{ url_for('edit_event', event_id=active_event.id) }}">{{ t('Edit event', 'تعديل المناسبة') }}</a><a href="{{ url_for('event_detail', event_id=active_event.id) }}" target="_blank" rel="noopener">{{ t('Open event', 'فتح المناسبة') }} ↗</a></div>
+                </article>
+                {% endif %}
+            </section>
+        </div>
+
+        <aside class="studio-aside">
+            <section class="studio-section">
+                <div class="studio-head">
+                    <div><span class="eyebrow">{{ t('Queue', 'الطابور') }}</span><h2>{{ t('Needs attention', 'يحتاج انتباهك') }}</h2></div>
+                    <span class="studio-count">{{ rewrite_count }} {{ t('to rewrite', 'لإعادة الصياغة') }}</span>
+                </div>
+                <div class="studio-queue">
+                    {% for story in recent[:8] %}
+                    <article class="studio-queue-item">
+                        <div class="studio-queue-main">
+                            <span class="studio-kicker">{{ story.desk_en if not admin_ar else story.desk_ar }}</span>
+                            <a href="{{ url_for('magazine_detail', item_id=story.id) }}" target="_blank" rel="noopener">{{ story.title }}</a>
+                            <div class="studio-queue-badges">
+                                {% if story.studio.needs_rewrite %}<span class="studio-badge is-warn">{{ t('Source headline', 'عنوان المصدر') }}</span>{% else %}<span class="studio-badge is-ok">{{ t('Editorial headline', 'عنوان تحريري') }}</span>{% endif %}
+                                {% if not story.studio.has_image %}<span class="studio-badge is-warn">{{ t('No image', 'بلا صورة') }}</span>{% endif %}
+                                {% if story.studio.image_license.startswith('cc-') %}<span class="studio-badge">{{ t('Free photo', 'صورة مجانية') }}</span>{% endif %}
+                            </div>
+                        </div>
+                        <div class="studio-queue-actions">
+                            <form method="POST" action="{{ url_for('studio_set_cover', item_id=story.id) }}"><button type="submit" title="{{ t('Make cover', 'اجعلها الغلاف') }}">{{ t('Cover', 'غلاف') }}</button></form>
+                            <form method="POST" action="{{ url_for('studio_rewrite_story', item_id=story.id) }}"><button type="submit">{{ t('Rewrite', 'إعادة صياغة') }}</button></form>
+                            <form method="POST" action="{{ url_for('studio_refresh_cover', item_id=story.id) }}"><button type="submit">{{ t('New image', 'صورة جديدة') }}</button></form>
+                        </div>
+                    </article>
+                    {% else %}
+                    <p class="studio-empty">{{ t('No stories in the queue.', 'لا توجد قصص في الطابور.') }}</p>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="studio-section studio-tip">
+                <span class="eyebrow">{{ t('Editorial rule', 'قاعدة تحريرية') }}</span>
+                <p>{{ t('A story is ready when it has a fresh headline, a clear summary, a relevant image, and the original source link.', 'القصة جاهزة عندما يكون لها عنوان جديد، وملخص واضح، وصورة مناسبة، ورابط المصدر الأصلي.') }}</p>
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}

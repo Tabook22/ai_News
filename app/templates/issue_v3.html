@@ -300,6 +300,35 @@
 </section>
 {% endif %}
 
+{% if radar_stories %}
+<section class="radar-band" aria-labelledby="radar-title">
+    <header class="radar-band-head">
+        <div>
+            <span class="eyebrow">{{ 'رادار الذكاء الاصطناعي' if ar else 'Your AI Radar' }}</span>
+            <h2 id="radar-title">{{ 'قصص اخترناها لك' if ar else 'Picked for you' }}</h2>
+        </div>
+        <a href="{{ url_for('radar_settings') }}">{{ 'عدّل اهتماماتك' if ar else 'Edit interests' }} →</a>
+    </header>
+    <div class="radar-band-grid">
+        {% for story in radar_stories %}
+        <a class="radar-story" href="{{ url_for('magazine_detail', item_id=story.id) }}">
+            <span class="r-desk">{{ m.desk(story, ar) }}</span>
+            <h3>{{ m.title(story, ar) }}</h3>
+            <span>{{ story.source }} · {{ story.reading_minutes or 1 }} {{ 'د' if ar else 'min' }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+<div class="radar-prompt">
+    <div>
+        <b>{{ 'اجعل هذا العدد يبدأ بما يهمك.' if ar else 'Make this issue start with what matters to you.' }}</b>
+        <span>{{ 'اختر اهتماماتك واحصل على شريط قصص خاص بك في كل عدد.' if ar else 'Choose your interests and get a personal story strip in every issue.' }}</span>
+    </div>
+    <a href="{{ url_for('radar_settings') }}">{{ 'اختر اهتماماتك' if ar else 'Choose interests' }} →</a>
+</div>
+{% endif %}
+
 {# ---------- 3. Today: one story and one video, kept slim ---------- #}
 {% if day_story or day_video %}
 <section class="st-day" aria-labelledby="day-title">

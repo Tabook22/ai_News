@@ -2711,6 +2711,178 @@ def home():
     return magazine_view()
 
 
+
+
+def _studio_story_status(story):
+    source = (story.get("source_title") or "").strip()
+    title = (story.get("title") or "").strip()
+    needs_rewrite = bool(source and _title_key(source) == _title_key(title))
+    return {
+        "needs_rewrite": needs_rewrite,
+        "has_title": bool(title),
+        "has_image": bool(story.get("image")),
+        "image_license": story.get("image_license") or "",
+        "image_is_original": bool(story.get("image_is_original")),
+        "has_source": bool(story.get("url")),
+    }
+
+
+@app.route('/desk/studio')
+@login_required
+def story_studio():
+    settings = MagazineSettings.get_settings()
+    stories = _v3_dedupe(_v3_story_rows())
+    world = [story for story in stories if (story.get("wing") or "world") != "campus"]
+    campus = [story for story in stories if (story.get("wing") or "") == "campus"]
+    pin = (settings.cover_world_id or "").strip() if settings else ""
+    lead = next((story for story in world if story["id"] == pin), None)
+    if lead is None:
+        lead = next((story for story in world if story.get("category") == "top"), None)
+    if lead is None and world:
+        lead = world[0]
+    briefs = [story for story in world if not lead or story["id"] != lead["id"]][:4]
+    paper = (ScientificPaper.query
+             .filter(ScientificPaper.is_published.isnot(False))
+             .order_by(ScientificPaper.is_featured.desc(),
+                       ScientificPaper.display_order.asc(),
+                       ScientificPaper.created_at.desc())
+             .first())
+    question = _today_question()
+    active_events, _past_events = _public_events(limit=1)
+
+    recent = []
+    rows = (NewsItem.query.filter(NewsItem.is_published.isnot(False))
+            .order_by(NewsItem.timestamp.desc()).limit(14).all())
+    for row in rows:
+        story = row.to_dict()
+        assign_desk(story)
+        story["studio"] = _studio_story_status(story)
+        recent.append(story)
+
+    rewrite_count = sum(1 for item in recent if item["studio"]["needs_rewrite"])
+    missing_images = sum(1 for item in recent if not item["studio"]["has_image"])
+    has_photo = sum(1 for item in world + campus
+                    if (item.get("image_license") or "").startswith("cc-"))
+    checks = [
+        {"label": "Cover story ready", "ok": bool(lead), "detail": (lead.get("title") if lead else "Choose a cover story")},
+        {"label": "Daily Signal ready", "ok": len(briefs) >= 3, "detail": f"{len(briefs)} brief stories"},
+        {"label": "Paper of the moment", "ok": bool(paper), "detail": (paper.title_en if paper else "Choose a paper")},
+        {"label": "Question of the Day", "ok": bool(question), "detail": ("Scheduled for today" if question else "Nothing scheduled for today")},
+        {"label": "National moment", "ok": bool(active_events), "detail": (active_events[0].title_en if active_events else "No approved active event")},
+        {"label": "Recent story images", "ok": missing_images == 0, "detail": f"{missing_images} missing / {has_photo} free-photo covers"},
+    ]
+
+    return render_template(
+        'studio.html',
+        lead=lead, briefs=briefs, paper=paper, question=question,
+        active_event=active_events[0] if active_events else None,
+        recent=recent, checks=checks, rewrite_count=rewrite_count,
+        has_photo=has_photo, today=_gulf_today(),
+    )
+
+
+@app.route('/desk/studio/cover/<item_id>', methods=['POST'])
+@login_required
+def studio_set_cover(item_id):
+    item = NewsItem.query.get_or_404(item_id)
+    settings = MagazineSettings.get_settings()
+    settings.cover_world_id = item.id
+    db.session.commit()
+    flash(f'Cover story set to: {item.title}', 'success')
+    return redirect(url_for('story_studio'))
+
+
+@app.route('/desk/studio/story/<item_id>/rewrite', methods=['POST'])
+@login_required
+def studio_rewrite_story(item_id):
+    item = NewsItem.query.get_or_404(item_id)
+    result = _draft_editorial_copy(item.title, item.summary or "", item.source or "")
+    new_title = (result.get("title") or "").strip()
+    if not new_title or _title_key(new_title) == _title_key(item.title or ""):
+        flash('The AI provider did not return a new headline. Check the model key or edit the story manually.', 'error')
+        return redirect(url_for('story_studio'))
+    if not item.source_title:
+        item.source_title = item.title
+    item.title = new_title[:490]
+    item.summary = result.get("summary") or item.summary
+    if result.get("title_ar"):
+        item.title_ar = result["title_ar"][:490]
+    if result.get("summary_ar"):
+        item.summary_ar = result["summary_ar"]
+    db.session.commit()
+    flash('Headline and summary refreshed.', 'success')
+    return redirect(url_for('story_studio'))
+
+
+@app.route('/desk/studio/story/<item_id>/cover', methods=['POST'])
+@login_required
+def studio_refresh_cover(item_id):
+    item = NewsItem.query.get_or_404(item_id)
+    topic = infer_topic(item.title or "", item.summary or "", item.source or "")
+    cover = _cover_for_story(item.title or "", topic, item.source or "")
+    if cover.get("path"):
+        item.image = cover["path"]
+        item.image_credit = cover["credit"]
+        item.image_license = cover["license"]
+        item.image_source_url = cover["source_url"]
+        item.image_is_original = cover["is_original"]
+        item.topic = topic
+        db.session.commit()
+        flash('Cover refreshed.', 'success')
+    else:
+        flash('No replacement cover was available.', 'error')
+    return redirect(url_for('story_studio'))
+
+
+
+RADAR_OPTIONS = (
+    ("models", "Models & products", "النماذج والمنتجات", ("ai", "hardware", "robotics"), False),
+    ("research", "Research & science", "الأبحاث والعلوم", ("science",), False),
+    ("security", "Security & policy", "الأمن والسياسة", ("security", "business"), False),
+    ("tools", "Coding & tools", "البرمجة والأدوات", ("software", "data"), False),
+    ("campus", "Campus & events", "القسم والمناسبات", (), True),
+)
+RADAR_KEYS = {option[0]: option for option in RADAR_OPTIONS}
+
+
+def radar_preferences():
+    raw = request.cookies.get("ai_radar", "")
+    chosen = []
+    for key in raw.split(","):
+        key = key.strip()
+        if key in RADAR_KEYS and key not in chosen:
+            chosen.append(key)
+    return chosen
+
+
+def _radar_match(story, selected):
+    for key in selected:
+        option = RADAR_KEYS.get(key)
+        if not option:
+            continue
+        _, _en, _ar, desks, campus = option
+        if campus and (story.get("wing") or "") == "campus":
+            return True
+        if story.get("desk") in desks and (story.get("wing") or "") != "campus":
+            return True
+    return False
+
+
+@app.route('/radar', methods=['GET', 'POST'])
+def radar_settings():
+    if request.method == 'POST':
+        chosen = [key for key in request.form.getlist('topics') if key in RADAR_KEYS]
+        response = redirect(url_for('magazine_view'))
+        if chosen:
+            response.set_cookie('ai_radar', ','.join(chosen), max_age=31536000,
+                                samesite='Lax', secure=request.is_secure)
+        else:
+            response.delete_cookie('ai_radar')
+        return response
+    return render_template('radar.html', options=RADAR_OPTIONS,
+                           selected=radar_preferences(),
+                           ar=get_lang_pref() == 'ar')
+
 @app.route('/newsroom')
 @login_required
 def newsroom():
@@ -5627,6 +5799,8 @@ def _render_v3_issue():
     settings = MagazineSettings.get_settings()
     ar = get_lang_pref() == 'ar'
     stories = _v3_dedupe(_v3_story_rows())
+    radar_selected = radar_preferences()
+    radar_stories = []
     world = [s for s in stories if (s.get('wing') or 'world') != 'campus' and s.get('category') != 'ads']
     campus = [s for s in stories if (s.get('wing') or '') == 'campus']
     day_story, day_video = _day_spotlight()
@@ -5663,6 +5837,14 @@ def _render_v3_issue():
         lead = next((s for s in world if s.get('image')), None)
     if lead is None and world:
         lead = world[0]
+
+    if radar_selected:
+        radar_stories = [
+            story for story in stories
+            if story.get('category') != 'ads'
+            and (not lead or story.get('id') != lead.get('id'))
+            and _radar_match(story, radar_selected)
+        ][:3]
 
     used = {lead['id']} if lead else set()
     brief_items = [s for s in world if s['id'] not in used][:5]
@@ -5747,6 +5929,9 @@ def _render_v3_issue():
         lead_what=lead_what,
         lead_why=lead_why,
         lead_ask=lead_ask,
+        radar_stories=radar_stories,
+        radar_selected=radar_selected,
+        radar_options=RADAR_OPTIONS,
         stats=stats,
         issue_label=('العدد %s' % week) if ar else ('Issue %s' % week),
         now=now,
@@ -5825,6 +6010,72 @@ def _render_v3_article(item):
         published_iso=(story.get('published_at') or story.get('timestamp') or '')[:10],
     )
 
+
+
+
+@app.route('/magazine/article/<item_id>/classroom')
+def article_classroom(item_id):
+    """A printable classroom pack built from the published story and its source."""
+    item = NewsItem.query.get_or_404(item_id)
+    if item.is_published is False:
+        abort(404)
+    ar = get_lang_pref() == 'ar'
+    story = item.to_dict()
+    assign_desk(story)
+    title = _v3_text(story, ar, 'title', 'title_ar')
+    summary = _v3_text(story, ar, 'summary', 'summary_ar')
+    why = _v3_text(story, ar, 'lesson_why', 'lesson_why_ar')
+    ask = _v3_text(story, ar, 'lesson_ask', 'lesson_ask_ar')
+    term = _v3_text(story, ar, 'lesson_term', 'lesson_term_ar')
+    gloss = _v3_text(story, ar, 'lesson_gloss', 'lesson_gloss_ar')
+    terms = glossary_hits(story, published_glossary())
+    if term and all((t.get('en') or '').lower() != term.lower() for t in terms):
+        terms = [{'en': term, 'ar_name': term, 'def_en': gloss, 'def_ar': gloss, 'cat': 'concept'}] + terms
+    terms = terms[:4]
+    first = _first_sentence(summary, 220) if summary else summary
+    questions = []
+    if ask:
+        questions.append(ask)
+    questions += [
+        ('What is the central development in this report?' if not ar else 'ما التطور المركزي في هذا التقرير؟'),
+        ('Which people, organisations or institutions are affected?' if not ar else 'ما الأشخاص أو المؤسسات المتأثرون؟'),
+        ('What evidence or example would you check in the original report?' if not ar else 'ما الدليل أو المثال الذي ستتحقق منه في التقرير الأصلي؟'),
+    ]
+    quiz = [
+        {
+            'question': 'In one sentence, what is this story about?' if not ar else 'في جملة واحدة، عن ماذا تدور هذه القصة؟',
+            'answer': first or summary,
+        },
+        {
+            'question': 'What is the main claim or development?' if not ar else 'ما الادعاء أو التطور الرئيسي؟',
+            'answer': first or summary,
+        },
+        {
+            'question': 'Who is affected by it?' if not ar else 'من يتأثر بهذا التطور؟',
+            'answer': 'Look for the named people, companies, institutions and groups in the report.' if not ar else 'ابحث عن الأشخاص والشركات والمؤسسات والجماعات المذكورة في التقرير.',
+        },
+        {
+            'question': 'Why does the story matter beyond the headline?' if not ar else 'لماذا تهم القصة خارج العنوان؟',
+            'answer': why or ('Use the classroom note and the original source to explain the wider impact.' if not ar else 'استخدم ملاحظة القاعة والمصدر الأصلي لشرح الأثر الأوسع.'),
+        },
+        {
+            'question': 'What question would you ask the researcher or source?' if not ar else 'ما السؤال الذي ستطرحه على الباحث أو المصدر؟',
+            'answer': 'A good answer asks about method, evidence, limitations or the people affected.' if not ar else 'الإجابة الجيدة تتعلق بالمنهج أو الأدلة أو القيود أو الأشخاص المتأثرين.',
+        },
+    ]
+    activity = {
+        'title': 'Three corners: is this change worth the risk?' if not ar else 'ثلاث زوايا: هل يستحق هذا التغيير المخاطرة؟',
+        'steps': (
+            ['Read the 60-second summary and underline one claim.', 'Stand in corner A (yes), B (not yet), or C (it depends).', 'Defend your corner in 60 seconds using one source detail.', 'The class writes a one-line verdict.']
+            if not ar else
+            ['اقرأ الملخص واُنْحُط على ادعاء واحد.', 'قف في الزاوية أ (نعم)، ب (ليس بعد)، أو ج (يعتمد).', 'دافع عن زاويتك في ٦٠ ثانية بدليل من المصدر.', 'تكتب القاعة حكمًا من سطر واحد.']
+        ),
+    }
+    return render_template('classroom.html', item=story, title=title, summary=summary,
+                           terms=terms, questions=questions, quiz=quiz, activity=activity,
+                           why=why, ar=ar, source=item.source,
+                           source_url=item.url, published=story.get('published_en'),
+                           reading_minutes=story.get('reading_minutes') or 1)
 
 @app.route('/find')
 def find_stories():

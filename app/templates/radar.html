@@ -1,0 +1,52 @@
+{% extends "public_v3.html" %}
+{% set is_ar = ar %}
+
+{% block page_title %}{{ 'رادار الذكاء الاصطناعي' if is_ar else 'Your AI Radar' }} — {{ magazine_name }}{% endblock %}
+{% block page_desc %}{{ 'اختر اهتماماتك لتحصل على قصص مناسبة لك في كل عدد.' if is_ar else 'Choose your interests and get a personal strip of stories in every issue.' }}{% endblock %}
+
+{% block content %}
+<div class="wrap radar-page">
+    <nav class="lib-tabs" aria-label="{{ 'أقسام المجلة' if is_ar else 'Magazine sections' }}">
+        <a href="{{ url_for('magazine_view') }}">{{ 'العدد' if is_ar else 'The issue' }}</a>
+        <a href="{{ url_for('radar_settings') }}" class="is-active" aria-current="page">{{ 'رادار الذكاء الاصطناعي' if is_ar else 'AI Radar' }}</a>
+    </nav>
+
+    <header class="radar-hero">
+        <span class="eyebrow">{{ 'نسخة شخصية' if is_ar else 'Your personal edition' }}</span>
+        <h1>{{ 'اجعل كل عدد يبدأ بما يهمك.' if is_ar else 'Make every issue start with what matters to you.' }}</h1>
+        <p>{{ 'اختر ثلاث أو أربع اهتمامات. سنبني شريطًا قصصيًا خاصًا بك في الصفحة الرئيسية، دون حساب أو تسجيل.' if is_ar else 'Choose three or four interests. We will build a personal story strip on the homepage — no account, no sign-up.' }}</p>
+    </header>
+
+    <form method="POST" class="radar-form">
+        <fieldset>
+            <legend>{{ 'اختر اهتماماتك' if is_ar else 'Choose your interests' }}</legend>
+            <div class="radar-options">
+                {% for key, en, ar_label, desks, campus in options %}
+                <label class="radar-option">
+                    <input type="checkbox" name="topics" value="{{ key }}" {% if key in selected %}checked{% endif %}>
+                    <span class="radar-check" aria-hidden="true"></span>
+                    <span class="radar-option-name">{{ ar_label if is_ar else en }}</span>
+                    <span class="radar-option-hint">
+                        {% if key == 'models' %}{{ 'نماذج، أجهزة، روبوتات' if is_ar else 'Models, devices, robotics' }}
+                        {% elif key == 'research' %}{{ 'أوراق، علوم، صحة' if is_ar else 'Papers, science, health' }}
+                        {% elif key == 'security' %}{{ 'أمن، سياسات، أعمال' if is_ar else 'Security, policy, business' }}
+                        {% elif key == 'tools' %}{{ 'برمجة، بيانات، أدوات' if is_ar else 'Coding, data, tools' }}
+                        {% else %}{{ 'القسم والمناسبات' if is_ar else 'Department and events' }}{% endif %}
+                    </span>
+                </label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <div class="radar-actions">
+            <button type="submit" class="btn btn-primary">{{ 'حفظ اهتماماتي' if is_ar else 'Save my radar' }}</button>
+            <span>{{ 'يمكنك تغييرها في أي وقت.' if is_ar else 'You can change this at any time.' }}</span>
+        </div>
+    </form>
+
+    <div class="radar-note">
+        <span class="eyebrow">{{ 'كيف تعمل؟' if is_ar else 'How it works' }}</span>
+        <p>{{ 'يُحفظ اختيارك في متصفحك فقط. لا نطلب بريدك ولا ننشئ حسابًا. تظهر القصص المناسبة في قسم «لك» على الصفحة الرئيسية.' if is_ar else 'Your choice is stored only in this browser. No email, no account, no tracking profile. Matching stories appear in a “For you” strip on the homepage.' }}</p>
+        <a href="{{ url_for('magazine_view') }}">{{ 'العودة إلى العدد' if is_ar else 'Back to the issue' }} →</a>
+    </div>
+</div>
+{% endblock %}

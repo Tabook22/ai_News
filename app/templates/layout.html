@@ -30,6 +30,10 @@
 
 {% set page_titles = {
     'admin_dashboard': t('Control room', 'غرفة التحكم'),
+    'story_studio': t('Story Studio', 'استوديو القصص'),
+    'studio_set_cover': t('Story Studio', 'استوديو القصص'),
+    'studio_rewrite_story': t('Story Studio', 'استوديو القصص'),
+    'studio_refresh_cover': t('Story Studio', 'استوديو القصص'),
     'newsroom': A('newsroom'),
     'dashboard': A('world'),
     'department_admin': A('department'),
@@ -151,6 +155,11 @@
                         class="{{ 'is-active' if request.endpoint == 'admin_dashboard' else '' }}">
                         <svg class="icon" aria-hidden="true"><use href="#i-dashboard"></use></svg>
                         {{ t('Control room', 'غرفة التحكم') }}
+                    </a>
+                    <a href="{{ url_for('story_studio') }}"
+                        class="{{ 'is-active' if request.endpoint in ['story_studio', 'studio_set_cover', 'studio_rewrite_story', 'studio_refresh_cover'] else '' }}">
+                        <svg class="icon" aria-hidden="true"><use href="#i-newspaper"></use></svg>
+                        {{ t('Story Studio', 'استوديو القصص') }}
                     </a>
                     <a href="{{ url_for('newsroom') }}"
                         class="{{ 'is-active' if request.endpoint == 'newsroom' else '' }}">
