@@ -39,6 +39,13 @@ BANNED_TITLE = ("poster", "logo", "map", "chart", "graph", "diagram", "screensho
                 "clip art", "wallpaper")
 TITLE_RULES = (
     ("london", "London street"),
+    ("santa", "holiday"), ("holiday", "holiday"), ("christmas", "holiday"),
+    ("police", "courthouse"), ("legal", "courthouse"),
+    ("writing", "writing"), ("writer", "writing"),
+    ("books", "library"), ("book", "library"),
+    ("children", "children"), ("child", "children"),
+    ("wires", "computer chip"), ("wire", "computer chip"),
+    ("cartoon", "design studio"), ("nasa", "space technology"),
     ("power grid", "data center"), ("data center", "data center"),
     ("data centre", "data center"), ("datacenter", "data center"), ("pollution", "data center"),
     ("wind", "wind turbines"), ("solar", "solar panels"), ("energy", "wind turbines"),
@@ -99,6 +106,11 @@ UNSPLASH_IMAGES = {
     "newspaper": "photo-1504711434969-e33886168f5c",
     "horse": "photo-1553284965-83fd3e82fa5a",
     "network": "photo-1544197150-b99a580bb7a8",
+    "holiday": "photo-1512389142860-9c449e58a543",
+    "library": "photo-1507842217343-583bb7270b66",
+    "children": "photo-1503454537195-1dcabb73ffb9",
+    "writing": "photo-1455390582262-044cdead277a",
+    "space": "photo-1446776811953-b23d57bd21aa",
 }
 UNSPLASH_BY_QUERY = {
     "data center": ["climate"],
@@ -129,7 +141,11 @@ UNSPLASH_BY_QUERY = {
     "data charts": ["finance"],
     "horse": ["horse"],
     "pet animal": ["horse"],
-    "children technology": ["media"],
+    "children technology": ["children"],
+    "holiday": ["holiday"],
+    "writing": ["writing"],
+    "library": ["library"],
+    "space technology": ["space"],
 }
 GENERIC_UNSPLASH = ("ai", "software", "media", "chips", "robot", "security")
 
