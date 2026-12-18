@@ -35,7 +35,138 @@ QUERY_MAP = {
     "default": ["artificial intelligence technology", "technology computer"],
 }
 BANNED_TITLE = ("poster", "logo", "map", "chart", "graph", "diagram", "screenshot",
-                "book cover", "infographic", "flyer", "sign")
+                "book cover", "infographic", "flyer", "sign", "monster", "costume",
+                "clip art", "wallpaper")
+TITLE_RULES = (
+    ("london", "London street"),
+    ("power grid", "data center"), ("data center", "data center"),
+    ("data centre", "data center"), ("datacenter", "data center"), ("pollution", "data center"),
+    ("wind", "wind turbines"), ("solar", "solar panels"), ("energy", "wind turbines"),
+    ("science", "laboratory"), ("scientist", "laboratory scientist"), ("laboratory", "chemistry laboratory"),
+    ("biomed", "laboratory"), ("medicine", "medical laboratory"),
+    ("health", "medical laboratory"), ("protein", "laboratory"),
+    ("conference", "AI conference"), ("summit", "AI conference"),
+    ("election", "election voting"), ("vote", "election voting"),
+    ("music", "music studio"), ("audio", "recording studio"), ("lyria", "music studio"),
+    ("gaming", "video games"), ("game", "video games"), ("toy", "toys"),
+    ("stock", "stock market"), ("invest", "stock market"),
+    ("billion", "money"), ("pay ", "money"),
+    ("chip", "computer chip"), ("gpu", "computer chip"), ("nvidia", "computer chip"),
+    ("smartphone", "smartphone"), ("iphone", "smartphone"), ("apple", "smartphone"),
+    ("windows", "computer laptop"),
+    ("cyber", "cybersecurity computer"), ("encrypt", "cybersecurity computer"),
+    ("crypto", "cybersecurity computer"), ("hack", "cybersecurity computer"),
+    ("scam", "cybersecurity computer"),
+    ("court", "courthouse"), ("sue", "courthouse"), ("lawsuit", "courthouse"),
+    ("attorney", "courthouse"),
+    ("telekom", "telecommunications tower"), ("conversation", "microphone"),
+    ("gemini live", "microphone"),
+    ("software", "software developer"), ("coding", "software developer"),
+    ("developer", "software developer"), ("flow", "design studio"),
+    ("creative", "design studio"),
+    ("robot", "robot"), ("drone", "drone"),
+    ("review", "newspaper"), ("year in review", "newspaper"),
+    ("space", "space technology"), ("satellite", "space technology"),
+    ("chart", "data charts"), ("charts", "data charts"),
+    ("glass", "smart glasses"), ("phone", "smartphone"), ("social", "smartphone"),
+    ("device", "smartphone"), ("devices", "smartphone"),
+    ("glass", "smart glasses"), ("glasses", "smart glasses"),
+    ("horse", "horse"), ("pet", "pet animal"),
+    ("child", "children technology"), ("children", "children technology"),
+    ("cancer", "medical research"), ("physician", "doctor hospital"),
+    ("doctor", "doctor hospital"), ("patient", "doctor hospital"),
+    ("weed", "farm agriculture"), ("pesticide", "farm agriculture"),
+    ("laser", "agriculture technology"), ("farm", "farm agriculture"),
+    ("court", "courthouse"), ("courts", "courthouse"),
+)
+
+
+UNSPLASH_IMAGES = {
+    "ai": "photo-1677442136019-21780ecad995",
+    "security": "photo-1550751827-4bd374c3f58b",
+    "chips": "photo-1518770660439-4636190af475",
+    "finance": "photo-1590283603385-17ffb3a7f29f",
+    "gaming": "photo-1511512578047-dfb367046420",
+    "city": "photo-1519501025264-65ba15a82390",
+    "media": "photo-1478737270239-2f02b77fc618",
+    "software": "photo-1516321318423-f06f85e504b3",
+    "climate": "photo-1558494949-ef010cbdcc31",
+    "robot": "photo-1485827404703-89b55fcc595e",
+    "court": "photo-1589829545856-d10d557cf95f",
+    "lab": "photo-1579154204601-01588f351e67",
+    "phone": "photo-1511707171634-5f897ff02aa9",
+    "election": "photo-1540910419892-4a36d2c3266c",
+    "newspaper": "photo-1504711434969-e33886168f5c",
+    "horse": "photo-1553284965-83fd3e82fa5a",
+    "network": "photo-1544197150-b99a580bb7a8",
+}
+UNSPLASH_BY_QUERY = {
+    "data center": ["climate"],
+    "wind turbines": ["climate"],
+    "laboratory": ["lab"],
+    "chemistry laboratory": ["lab"],
+    "laboratory scientist": ["lab"],
+    "medical laboratory": ["lab"],
+    "video games": ["gaming"],
+    "London street": ["city"],
+    "courthouse": ["court"],
+    "election voting": ["election"],
+    "stock market": ["finance"],
+    "money": ["finance"],
+    "AI conference": ["media"],
+    "music studio": ["media"],
+    "recording studio": ["media"],
+    "microphone": ["media"],
+    "software developer": ["software"],
+    "computer chip": ["chips"],
+    "smartphone": ["phone"],
+    "smart glasses": ["chips"],
+    "cybersecurity computer": ["security"],
+    "robot": ["robot"],
+    "design studio": ["software"],
+    "newspaper": ["newspaper"],
+    "telecommunications tower": ["network"],
+    "data charts": ["finance"],
+    "horse": ["horse"],
+    "pet animal": ["horse"],
+    "children technology": ["media"],
+}
+GENERIC_UNSPLASH = ("ai", "software", "media", "chips", "robot", "security")
+
+
+def _unsplash_candidate(title, topic):
+    key = ""
+    query = _title_query(title)
+    if query:
+        options = UNSPLASH_BY_QUERY.get(query, [])
+        if options:
+            digest = hashlib.sha1((title or query).encode("utf-8")).hexdigest()
+            key = options[int(digest[:2], 16) % len(options)]
+    if not key:
+        digest = hashlib.sha1((title or topic or "news").encode("utf-8")).hexdigest()
+        key = GENERIC_UNSPLASH[int(digest[:2], 16) % len(GENERIC_UNSPLASH)]
+    image_id = UNSPLASH_IMAGES.get(key)
+    if not image_id:
+        return None
+    return {
+        "title": "Unsplash editorial photo",
+        "url": f"https://images.unsplash.com/{image_id}?w=1200&h=675&fit=crop&auto=format&q=82",
+        "width": 1200,
+        "height": 675,
+        "license": "unsplash",
+        "license_version": "",
+        "source": "Unsplash",
+        "creator": "Unsplash contributor",
+        "foreign_landing_url": "https://unsplash.com/license",
+    }
+
+
+def _title_query(title):
+    text = (title or "").lower()
+    for trigger, query in TITLE_RULES:
+        if trigger in text:
+            return query
+    return ""
 
 
 def _clean(value):
@@ -78,20 +209,20 @@ def _candidate_ok(item, query=""):
 
 
 def find_free_photo(title, topic):
-    """Return a downloadable, attributable landscape photo or None."""
-    text = (title or "").lower()
-    if "london" in text:
-        queries = ["London protest"]
-    elif "power grid" in text or "data center" in text or "data centre" in text:
-        queries = ["data center", "power lines"]
-    elif "scientist" in text or "laboratory" in text:
-        queries = ["chemistry laboratory", "laboratory"]
-    elif "conference" in text:
-        queries = ["AI conference"]
-    elif "stock" in text or "invest" in text:
-        queries = ["stock market"]
-    else:
-        queries = QUERY_MAP.get(topic or "default", QUERY_MAP["default"])
+    """Return a downloadable, attributable landscape photo or None.
+
+    A photo is only used when the headline has a concrete visual subject.
+    Generic AI headlines keep their custom illustration instead of receiving
+    the same stock photo as every other generic AI story.
+    """
+    queries = []
+    title_query = _title_query(title)
+    if title_query:
+        queries.append(title_query)
+    elif topic in ("city", "research", "health", "climate", "finance", "media"):
+        queries = QUERY_MAP.get(topic, [])
+    if not queries:
+        queries = []
 
     for query in queries:
         try:
@@ -107,6 +238,8 @@ def find_free_photo(title, topic):
                 headers={"User-Agent": USER_AGENT},
                 timeout=20,
             )
+            if response.status_code == 429:
+                break
             if response.status_code != 200:
                 continue
             for item in response.json().get("results", []):
@@ -124,6 +257,18 @@ def find_free_photo(title, topic):
                     continue
         except requests.RequestException:
             continue
+
+    # Curated Unsplash fallback: still a real, free-licensed photograph,
+    # with a broad visual category rather than the same stock photo.
+    candidate = _unsplash_candidate(title, topic)
+    if candidate:
+        try:
+            raw = requests.get(candidate["url"], timeout=25)
+            raw.raise_for_status()
+            image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw.content))).convert("RGB")
+            return candidate, image
+        except Exception:
+            pass
     return None, None
 
 
@@ -188,7 +333,12 @@ def make_free_photo_cover(folder, title, topic="", source="", seed=None):
     licence = _clean(candidate.get("license")).upper()
     version = _clean(candidate.get("license_version"))
     licence_label = f"{licence} {version}".strip()
-    credit = f"Photo: {creator} / {provider} ({licence_label}; cropped)"
+    if licence == "UNSPLASH":
+        credit = "Photo: Unsplash contributor / Unsplash (free licence; cropped)"
+        licence_key = "unsplash"
+    else:
+        credit = f"Photo: {creator} / {provider} ({licence_label}; cropped)"
+        licence_key = f"cc-{licence.lower()}-{version}".strip("-")
     cover, key = _cover(image, title, topic, source, credit,
                         seed or (title or "") + "|free-photo-v1")
     out = Path(folder)
@@ -198,7 +348,7 @@ def make_free_photo_cover(folder, title, topic="", source="", seed=None):
     return {
         "path": f"/static/uploads/images/generated/{filename}",
         "credit": credit,
-        "license": f"cc-{licence.lower()}-{version}".strip("-"),
+        "license": licence_key,
         "source_url": candidate.get("foreign_landing_url") or candidate.get("url") or "",
         "creator": creator,
         "provider": provider,

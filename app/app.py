@@ -4720,34 +4720,24 @@ def _house_cover(title, topic, source):
 
 
 def _cover_for_story(title, topic, source):
-    """Prefer a relevant free-licensed photo for named real-world subjects.
-
-    General AI stories keep the original house illustration. The photo search
-    is deliberately limited to concrete subjects where a real photograph is
-    likely to be more informative than an abstract motif.
-    """
-    text = (title or "").lower()
-    triggers = ("london", "power grid", "data center", "data centre",
-                "scientist", "laboratory", "conference", "stock market",
-                "investing in", "city street")
-    if any(trigger in text for trigger in triggers):
-        try:
-            from free_photos import make_free_photo_cover
-            folder = os.path.join(app.config['UPLOAD_FOLDER'], 'images', 'generated')
-            photo = make_free_photo_cover(
-                folder, title, topic or "", source or "",
-                seed=(title or "") + "|free-photo-v2",
-            )
-            if photo:
-                return {
-                    "path": photo["path"],
-                    "credit": photo["credit"],
-                    "license": photo["license"],
-                    "source_url": photo["source_url"],
-                    "is_original": False,
-                }
-        except Exception as exc:
-            print(f"Free photo skipped: {exc}")
+    """Find a title-matched free photo; fall back to the house illustration."""
+    try:
+        from free_photos import make_free_photo_cover
+        folder = os.path.join(app.config['UPLOAD_FOLDER'], 'images', 'generated')
+        photo = make_free_photo_cover(
+            folder, title, topic or "", source or "",
+            seed=(title or "") + "|free-photo-v5",
+        )
+        if photo:
+            return {
+                "path": photo["path"],
+                "credit": photo["credit"],
+                "license": photo["license"],
+                "source_url": photo["source_url"],
+                "is_original": False,
+            }
+    except Exception as exc:
+        print(f"Free photo skipped: {exc}")
     path = _house_cover(title, topic, source)
     return {
         "path": path or "",
