@@ -22,7 +22,7 @@ def main():
             try:
                 result = make_free_photo_cover(
                     folder, item.title or "", topic, item.source or "",
-                    seed=(item.id or item.title or "") + "|photo-v5",
+                    seed=(item.id or item.title or "") + "|photo-v6",
                 )
             except Exception as exc:
                 print(f"SKIP: {(item.title or '')[:55]}: {exc}")
